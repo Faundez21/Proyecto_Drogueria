@@ -22,7 +22,20 @@
                 <p class="text-[13px] font-medium text-slate-500 mt-0.5">Estado operativo de Droguería Central, Establecimientos y CESFAM</p>
             </div>
 
-            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <style>
+                /* pantallas altas (tablet vertical, monitores grandes): la tabla de centros crece hasta el final de la pantalla
+                   en vez de dejar un espacio vacio abajo */
+                @media (min-height: 900px) {
+                    .dash-tabpanel { max-height: max(420px, calc(100vh - 740px)) !important; }
+                }
+                /* celular: las dos solicitudes lado a lado y escanear qr abajo a todo el ancho */
+                @media (max-width: 639.98px) {
+                    .dash-acciones { flex-wrap: wrap; align-items: stretch; }
+                    .dash-acciones > a { flex: 1 1 0; min-width: 0; text-align: center; display: flex; align-items: center; justify-content: center; padding: 9px 8px; }
+                    .dash-acciones > button { flex: 1 1 100%; padding-top: 10px; padding-bottom: 10px; }
+                }
+            </style>
+            <div class="dash-acciones flex items-center gap-2.5 w-full sm:w-auto">
                 @can('ver.solicitudes_cesfam')
                     <a href="{{ route('requests.cesfam') }}" class="px-3.5 py-2 rounded-xl text-[12px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-colors">
                         + Solicitud CESFAM
@@ -34,8 +47,8 @@
                     </a>
                 @endcan
                 <button type="button" onclick="openDashboardScanner()"
-                    class="items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white dark:bg-teal-700 dark:hover:bg-teal-600 px-4 py-2 rounded-xl text-[12.5px] font-bold transition-all shadow-sm cursor-pointer inline-flex">
-                    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-[12.5px] font-bold transition-all shadow-sm cursor-pointer inline-flex">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
                     </svg>
                     Escanear QR
@@ -338,7 +351,7 @@
                 </div>
 
                 <!-- pestana 1: establecimientos y cesfam -->
-                <div id="tabPanel_centros" class="overflow-x-auto max-h-[420px]">
+                <div id="tabPanel_centros" class="dash-tabpanel overflow-x-auto max-h-[420px]">
                     <table class="w-full text-left text-[12px] text-slate-600 whitespace-nowrap">
                         <thead class="text-[10px] font-extrabold uppercase text-slate-400 border-b border-slate-200 bg-slate-50 sticky top-0 z-10">
                             <tr>
@@ -408,7 +421,7 @@
                 </div>
 
                 <!-- pestana 2: ultimos movimientos de bodega -->
-                <div id="tabPanel_movimientos" class="hidden p-5 max-h-[420px] overflow-y-auto">
+                <div id="tabPanel_movimientos" class="dash-tabpanel hidden p-5 max-h-[420px] overflow-y-auto">
                     @if (count($recentMovements) > 0)
                         <div class="divide-y divide-slate-100">
                             @foreach ($recentMovements as $mov)
@@ -452,7 +465,7 @@
                 </div>
 
                 <!-- pestana 3: lotes en cuarentena -->
-                <div id="tabPanel_cuarentena" class="hidden overflow-x-auto max-h-[420px]">
+                <div id="tabPanel_cuarentena" class="dash-tabpanel hidden overflow-x-auto max-h-[420px]">
                     <table class="w-full text-left text-[12px] text-slate-600">
                         <thead class="text-[10px] font-extrabold uppercase text-slate-400 border-b border-slate-200 bg-slate-50">
                             <tr>
@@ -560,7 +573,7 @@
                             </div>
                             <div class="min-w-0">
                                 <span class="text-xs font-bold text-slate-800 block leading-tight">Recepción</span>
-                                <span class="text-[10px] text-slate-500 truncate block">Ingreso de stock</span>
+                                <span class="text-[10px] text-slate-500 block leading-snug">Ingreso de stock</span>
                             </div>
                         </a>
 
@@ -572,7 +585,7 @@
                             </div>
                             <div class="min-w-0">
                                 <span class="text-xs font-bold text-slate-800 block leading-tight">Despacho</span>
-                                <span class="text-[10px] text-slate-500 truncate block">Salida de pedidos</span>
+                                <span class="text-[10px] text-slate-500 block leading-snug">Salida de pedidos</span>
                             </div>
                         </a>
 
@@ -584,7 +597,7 @@
                             </div>
                             <div class="min-w-0">
                                 <span class="text-xs font-bold text-slate-800 block leading-tight">Inventario</span>
-                                <span class="text-[10px] text-slate-500 truncate block">Kardex y stock</span>
+                                <span class="text-[10px] text-slate-500 block leading-snug">Kardex y stock</span>
                             </div>
                         </a>
 
@@ -596,7 +609,7 @@
                             </div>
                             <div class="min-w-0">
                                 <span class="text-xs font-bold text-slate-800 block leading-tight">Reportes</span>
-                                <span class="text-[10px] text-slate-500 truncate block">Actas y balances</span>
+                                <span class="text-[10px] text-slate-500 block leading-snug">Actas y balances</span>
                             </div>
                         </a>
                     </div>

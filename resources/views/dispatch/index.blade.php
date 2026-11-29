@@ -152,7 +152,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
 
         <!-- cabecera de la tarjeta del formulario -->
-        <div class="px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center gap-4">
+        <div class="form-cab px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center gap-4">
             <div class="w-10 h-10 bg-[#0f968c]/10 text-[#0f968c] rounded-xl flex items-center justify-center shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -221,7 +221,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             </svg>
-                            Blanco Encalada 450, Talcahuano
+                            Brasil 360, San Vicente, Talcahuano
                         </p>
                     </div>
                 </div>
@@ -240,7 +240,7 @@
                 <h3 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-wide mb-4">1. Tipo, Destino y
                     Logística</h3>
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
                     <!-- clasificacion interno/externo -->
                     <div class="md:col-span-2 min-w-0">
@@ -345,7 +345,7 @@
                             class="w-full bg-slate-50 border border-slate-300 text-slate-500 font-medium rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-inner transition-all">
                     </div>
 
-                    <div class="md:col-span-4">
+                    <div class="md:col-span-2 lg:col-span-4">
                         <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Condiciones Transporte y
                             Observaciones</label>
                         <input type="text" name="condiciones_transporte"
@@ -354,7 +354,7 @@
                     </div>
 
                     <!-- traspaso sin solicitud: despacho externo a la red sin solicitud previa -->
-                    <div id="div_motivo_traspaso" class="md:col-span-4 hidden">
+                    <div id="div_motivo_traspaso" class="md:col-span-2 lg:col-span-4 hidden">
                         <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
                             <label for="motivo_traspaso" class="block text-[12px] font-bold text-amber-900 mb-1">Motivo del traspaso sin solicitud <span class="text-rose-500">*</span></label>
                             <p class="text-[11.5px] text-amber-800 mb-2">Este despacho no viene de una solicitud. Indique el motivo. Si quien recibe no está presente, puede firmar después desde la bandeja de despachos y la guía quedará como «Pendiente de recepción».</p>
@@ -1377,8 +1377,8 @@
                 backgroundColor: 'rgba(255, 255, 255, 1)'
             };
 
-            if (padDespachaElem) signatureDespacha = new SignaturePad(padDespachaElem, padOptions);
-            if (padRecibeElem) signatureRecibe = new SignaturePad(padRecibeElem, padOptions);
+            if (padDespachaElem) signatureDespacha = window.crearSignaturePad ? window.crearSignaturePad(padDespachaElem, padOptions) : new SignaturePad(padDespachaElem, padOptions);
+            if (padRecibeElem) signatureRecibe = window.crearSignaturePad ? window.crearSignaturePad(padRecibeElem, padOptions) : new SignaturePad(padRecibeElem, padOptions);
 
             // asignacion de firmas a los inputs ocultos antes del submit con confirmacion sweetalert2 y ajax
             const form = document.getElementById('despachoForm');
@@ -2610,7 +2610,9 @@
                 reverseButtons: true,
                 didOpen: () => {
                     const canvas = document.getElementById('pad_recepcion_posterior');
-                    pad = new SignaturePad(canvas, { penColor: 'rgb(15, 23, 42)', backgroundColor: 'rgba(255, 255, 255, 1)' });
+                    pad = window.crearSignaturePad
+                        ? window.crearSignaturePad(canvas, { penColor: 'rgb(15, 23, 42)', backgroundColor: 'rgba(255, 255, 255, 1)' })
+                        : new SignaturePad(canvas, { penColor: 'rgb(15, 23, 42)', backgroundColor: 'rgba(255, 255, 255, 1)' });
                     document.getElementById('btn_limpiar_recepcion_posterior').addEventListener('click', () => pad.clear());
                 },
                 preConfirm: async () => {

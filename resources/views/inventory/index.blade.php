@@ -224,17 +224,17 @@
                     });
                 @endphp
 
-                <table class="w-full text-left border-collapse min-w-[900px]">
+                <table class="w-full text-left border-collapse sm:min-w-[560px] 2xl:min-w-[900px]">
                     <thead>
                         <tr class="text-[12px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
-                            <th scope="col" class="px-6 py-4 w-14 text-center whitespace-nowrap">Detalle</th>
-                            <th scope="col" class="px-6 py-4 whitespace-nowrap">Producto Principal</th>
-                            <th scope="col" class="px-6 py-4 whitespace-nowrap">Categoría</th>
-                            <th scope="col" class="px-6 py-4 whitespace-nowrap">Programa</th>
-                            <th scope="col" class="px-6 py-4 text-center whitespace-nowrap">Lotes Activos</th>
-                            <th scope="col" class="px-6 py-4 text-center whitespace-nowrap">Stock</th>
-                            <th scope="col" class="px-6 py-4 text-center whitespace-nowrap">Valor Total</th>
-                            <th scope="col" class="px-6 py-4 text-center whitespace-nowrap">QR</th>
+                            <th scope="col" class="hidden sm:table-cell px-2.5 sm:px-4 xl:px-6 py-4 w-14 text-center whitespace-nowrap">Detalle</th>
+                            <th scope="col" class="px-2.5 sm:px-4 xl:px-6 py-4 whitespace-nowrap">Producto Principal</th>
+                            <th scope="col" class="hidden 2xl:table-cell px-2.5 sm:px-4 xl:px-6 py-4 whitespace-nowrap">Categoría</th>
+                            <th scope="col" class="hidden 2xl:table-cell px-2.5 sm:px-4 xl:px-6 py-4 whitespace-nowrap">Programa</th>
+                            <th scope="col" class="hidden lg:table-cell px-2.5 sm:px-4 xl:px-6 py-4 text-center whitespace-nowrap">Lotes Activos</th>
+                            <th scope="col" class="px-2.5 sm:px-4 xl:px-6 py-4 text-center whitespace-nowrap">Stock</th>
+                            <th scope="col" class="hidden sm:table-cell px-2.5 sm:px-4 xl:px-6 py-4 text-center whitespace-nowrap">Valor Total</th>
+                            <th scope="col" class="px-2.5 sm:px-4 xl:px-6 py-4 text-center whitespace-nowrap">QR</th>
                         </tr>
                     </thead>
 
@@ -285,19 +285,26 @@
                                 @endphp
 
                                 <tr id="product-row-{{ $groupKey }}" data-product-name="{{ strtolower(trim($nombreProducto)) }}" class="product-master-row hover:bg-slate-50 transition-colors group cursor-pointer" onclick="toggleLotes('{{ $groupKey }}')">
-                                    <td class="px-6 py-4 text-center relative">
+                                    <td class="hidden sm:table-cell px-2.5 sm:px-4 xl:px-6 py-4 text-center relative">
                                         <div class="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-teal-500 transition-colors"></div>
                                         <button type="button" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 group-hover:bg-teal-100 group-hover:text-teal-700 flex items-center justify-center transition-colors mx-auto shadow-sm border border-slate-200 group-hover:border-teal-200" id="icon-{{ $groupKey }}">
                                             <svg class="w-4 h-4 transform transition-transform duration-300" id="arrow-{{ $groupKey }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                                         </button>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-2.5 sm:px-4 xl:px-6 py-4">
                                         <span class="font-bold text-slate-800">{{ $nombreProducto }}</span>
+                                        @php $programaResumen = data_get($primerLote, 'programa') ?? (is_object($primerLote) ? ($primerLote->programa ?? '') : ''); @endphp
+                                        <div class="2xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+                                            <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">{{ $categoriaLote }}</span>
+                                            <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold {{ $programaResumen ? 'bg-indigo-50 text-indigo-700 border-indigo-100' : 'bg-slate-50 text-slate-400 border-slate-100' }} border whitespace-nowrap">{{ $programaResumen ?: 'Sin programa' }}</span>
+                                            <span class="lg:hidden text-[11px] font-semibold uppercase text-slate-400 whitespace-nowrap">{{ $lotes->count() }} lote(s)</span>
+                                            <span class="sm:hidden text-[11px] font-bold text-slate-700 font-mono-das whitespace-nowrap">$ {{ number_format($valorTotalProducto, 0, ',', '.') }}</span>
+                                        </div>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="hidden 2xl:table-cell px-2.5 sm:px-4 xl:px-6 py-4">
                                         <span class="inline-flex px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-white text-slate-600 border border-slate-200 shadow-sm whitespace-nowrap">{{ $categoriaLote }}</span>
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="hidden 2xl:table-cell px-2.5 sm:px-4 xl:px-6 py-4">
                                         @php $programaProducto = data_get($primerLote, 'programa') ?? (is_object($primerLote) ? ($primerLote->programa ?? '') : ''); @endphp
                                         @if ($programaProducto)
                                             <span class="inline-flex px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 shadow-sm whitespace-nowrap">{{ $programaProducto }}</span>
@@ -305,34 +312,34 @@
                                             <span class="inline-flex px-3 py-1.5 rounded-lg text-[12px] font-medium bg-slate-50 text-slate-400 border border-slate-100 shadow-sm whitespace-nowrap">Sin programa</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="hidden lg:table-cell px-2.5 sm:px-4 xl:px-6 py-4 text-center">
                                         <span class="font-bold text-slate-700 bg-slate-100 px-2 py-1 rounded">{{ $lotes->count() }}</span>
                                         <span class="text-slate-400 text-[11.5px] font-semibold uppercase ml-1">Lote(s)</span>
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-2.5 sm:px-4 xl:px-6 py-4 text-center">
                                         @if ($stockTotalProducto > 10)
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="inline-flex items-center gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-lg text-[11.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                                {{ number_format($stockTotalProducto, 0, ',', '.') }} Unidades
+                                                {{ number_format($stockTotalProducto, 0, ',', '.') }} <span class="hidden sm:inline">Unidades</span><span class="sm:hidden">u.</span>
                                             </span>
                                         @elseif($stockTotalProducto > 0)
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                            <span class="inline-flex items-center gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-lg text-[11.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                {{ number_format($stockTotalProducto, 0, ',', '.') }} Unid. (Bajo)
+                                                {{ number_format($stockTotalProducto, 0, ',', '.') }} <span class="hidden sm:inline">Unid. (Bajo)</span><span class="sm:hidden">u.</span>
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            <span class="inline-flex items-center gap-1.5 px-1.5 sm:px-3 py-1.5 rounded-lg text-[11.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                                0 Unidades (Agotado)
+                                                0 <span class="hidden sm:inline">Unidades (Agotado)</span><span class="sm:hidden">u.</span>
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="hidden sm:table-cell px-2.5 sm:px-4 xl:px-6 py-4 text-center">
                                         <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-[12.5px] font-bold bg-slate-50 text-slate-800 border border-slate-200 shadow-sm whitespace-nowrap font-mono-das">
                                             $ {{ number_format($valorTotalProducto, 0, ',', '.') }}
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 text-center" onclick="event.stopPropagation()">
+                                    <td class="px-2.5 sm:px-4 xl:px-6 py-4 text-center" onclick="event.stopPropagation()">
                                         <button type="button" onclick="openQRModal('{{ e($proxLoteId) }}', '{{ e($nombreProducto) }}', '{{ e($proxLoteCodigo) }}', '{{ e($proxLoteVencText) }}', '{{ $proxLoteStock }}', 'Droguería DAS')" class="p-2 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold" title="Generar Etiqueta QR del lote más próximo a vencer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                                         </button>
@@ -341,7 +348,7 @@
 
                                 <tr id="lotes-{{ $groupKey }}" class="lotes-subrow hidden bg-slate-50/50 shadow-inner">
                                     <td colspan="8" class="p-0 border-b border-slate-200">
-                                        <div class="py-4 pr-6 pl-14">
+                                        <div class="py-3 sm:py-4 px-2 sm:pr-6 sm:pl-14">
                                             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                                                 <div class="px-4 py-2 bg-slate-700 text-white flex justify-between items-center">
                                                     <span class="text-[10px] font-bold uppercase tracking-widest flex items-center gap-2">
@@ -981,9 +988,66 @@
         </div>
 
         <!-- modal: ver mermas -->
+        <style>
+            /* en celular: el total y "cerrar" siempre a la vista; la tabla es lo unico que hace scroll
+               y los filtros secundarios se abren con "Más filtros" */
+            #mermaModal .merma-mas-filtros { display: none; }
+            /* tabla compacta en todos los tamanos: menos margen y textos largos en dos lineas, para que quepan las columnas */
+            #mermaModal .merma-tabla th, #mermaModal .merma-tabla td { padding: 10px 14px; }
+            #mermaModal .merma-tabla td.merma-prod { white-space: normal; min-width: 180px; max-width: 280px; line-height: 1.3; }
+            #mermaModal .merma-tabla td.merma-motivo { max-width: 200px; }
+            @media (min-width: 640px) and (max-width: 1199.98px) {
+                #mermaModal .merma-tabla th, #mermaModal .merma-tabla td { padding: 9px 10px; }
+                #mermaModal .merma-tabla td.merma-prod { min-width: 150px; max-width: 200px; }
+                #mermaModal .merma-tabla td.merma-motivo { max-width: 140px; }
+                #mermaModal .merma-tabla td[data-label="Fecha"] { white-space: normal; max-width: 90px; line-height: 1.3; }
+            }
+            @media (max-width: 639.98px) {
+                #mermaModal .merma-header { padding: 12px 16px; }
+                #mermaModal .merma-header h2 { font-size: 16px; line-height: 1.3; }
+                #mermaModal .merma-header p { display: none; }
+                #mermaModal .merma-filtros { padding: 12px 16px; gap: 10px 12px; }
+                #mermaModal .merma-filtros .merma-buscar { flex: 1 1 0; min-width: 0; }
+                #mermaModal .merma-mas-filtros { display: inline-flex; }
+                #mermaModal .merma-filtros:not(.abierto) .merma-fecha,
+                #mermaModal .merma-filtros:not(.abierto) .merma-resp,
+                #mermaModal .merma-filtros:not(.abierto) .merma-limpiar { display: none; }
+                #mermaModal .merma-filtros .merma-fecha { width: calc(50% - 6px); flex: 0 0 calc(50% - 6px); }
+                #mermaModal .merma-filtros .merma-buscar { order: 1; }
+                #mermaModal .merma-filtros .merma-mas-filtros { order: 2; }
+                #mermaModal .merma-filtros .merma-fecha,
+                #mermaModal .merma-filtros .merma-resp,
+                #mermaModal .merma-filtros .merma-limpiar { order: 3; }
+                #mermaModal .merma-filtros::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+                #mermaModal .merma-filtros .merma-limpiar,
+                #mermaModal .merma-filtros .merma-limpiar button { width: 100%; }
+                #mermaModal .merma-tabla { flex: 1 1 auto; min-height: 0; max-height: none; }
+                /* tabla compacta: menos margen en cada celda y el nombre del producto en dos lineas, para deslizar menos hacia el lado */
+                #mermaModal .merma-tabla th, #mermaModal .merma-tabla td { padding: 8px 10px; }
+                #mermaModal .merma-tabla td.merma-prod { white-space: normal; min-width: 150px; max-width: 180px; line-height: 1.3; }
+                #mermaModal .merma-tabla td.merma-motivo { max-width: 130px; }
+                #mermaModal .merma-tabla td[data-label="Fecha"] { white-space: normal; min-width: 78px; max-width: 84px; line-height: 1.3; }
+                #mermaModal .merma-tabla td[data-label="Responsable"] { white-space: normal; min-width: 80px; max-width: 100px; line-height: 1.3; }
+                #mermaModal .merma-tabla td[data-label="Lote"] span, #mermaModal .merma-tabla td[data-label="Valor total"] span { font-size: 11px; padding: 2px 6px; }
+                #mermaModal .merma-pie { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 16px 12px; }
+                #mermaModal .merma-pie .merma-resumen { justify-content: space-between; flex-wrap: wrap; row-gap: 6px; font-size: 12px; }
+                #mermaModal .merma-pie #mermaTotalDisplay { margin-left: 6px; padding: 4px 10px; }
+                #mermaModal .merma-pie .merma-resumen > .w-px { display: none; }
+                #mermaModal .merma-pie button { width: 100%; padding-top: 10px; padding-bottom: 10px; }
+            }
+            /* pantalla baja (celular en horizontal): todo el modal se desliza, con la cabecera y el pie fijos */
+            @media (max-height: 600px) {
+                #mermaModal .merma-card { overflow-y: auto; }
+                #mermaModal .merma-header { position: sticky; top: 0; z-index: 30; padding: 10px 20px; }
+                #mermaModal .merma-header p { display: none; }
+                #mermaModal .merma-filtros { padding: 10px 20px; }
+                #mermaModal .merma-tabla { flex: none; max-height: none; min-height: 0; }
+                #mermaModal .merma-pie { position: sticky; bottom: 0; z-index: 30; padding: 10px 20px; }
+            }
+        </style>
         <div id="mermaModal" class="hidden fixed inset-0 z-[9999] !m-0 overflow-y-auto bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 transition-all">
-            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
-                <div class="px-6 py-5 bg-rose-800 flex justify-between items-center shrink-0">
+            <div class="merma-card bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+                <div class="merma-header px-6 py-5 bg-rose-800 flex justify-between items-center gap-3 shrink-0">
                     <div class="flex items-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-rose-700 border border-rose-600 flex items-center justify-center text-white">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -999,20 +1063,25 @@
                 </div>
 
                 <!-- filtros avanzados de mermas -->
-                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-4 items-end z-20 shadow-inner shrink-0">
-                    <div class="flex-1 min-w-[200px]">
+                <div class="merma-filtros px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-4 items-end z-20 shadow-inner shrink-0">
+                    <div class="merma-buscar flex-1 min-w-[200px]">
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Buscar Texto</label>
                         <input type="text" id="mermaSearchInput" onkeyup="filterMermas()" placeholder="Producto, lote o motivo..." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all shadow-sm">
                     </div>
-                    <div class="w-full sm:w-auto">
+                    <button type="button" class="merma-mas-filtros items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 text-slate-600 rounded-lg text-[12.5px] font-bold shadow-sm whitespace-nowrap"
+                        onclick="const f = this.closest('.merma-filtros'); f.classList.toggle('abierto'); this.querySelector('span').textContent = f.classList.contains('abierto') ? 'Menos filtros' : 'Más filtros';">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        <span>Más filtros</span>
+                    </button>
+                    <div class="merma-fecha w-full sm:w-auto">
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Desde</label>
                         <input type="date" id="mermaDateFrom" onchange="filterMermas()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all shadow-sm">
                     </div>
-                    <div class="w-full sm:w-auto">
+                    <div class="merma-fecha w-full sm:w-auto">
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Hasta</label>
                         <input type="date" id="mermaDateTo" onchange="filterMermas()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all shadow-sm">
                     </div>
-                    <div class="w-full sm:w-[200px]">
+                    <div class="merma-resp w-full sm:w-[200px]">
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Responsable</label>
                         <select id="mermaUserFilter" onchange="filterMermas()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all shadow-sm">
                             <option value="">Todos los usuarios</option>
@@ -1029,14 +1098,14 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
+                    <div class="merma-limpiar">
                         <button type="button" onclick="clearMermaFilters()" class="px-4 py-2 bg-white border border-slate-300 text-slate-600 rounded-lg hover:bg-slate-100 transition-colors text-[13px] font-bold shadow-sm">
                             Limpiar
                         </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto flex-1 max-h-[55vh] bg-white">
+                <div class="merma-tabla overflow-x-auto flex-1 max-h-[55vh] bg-white">
                     <table class="w-full text-left text-[13px] text-slate-600 whitespace-nowrap">
                         <thead class="bg-white text-slate-500 uppercase text-[11px] font-bold border-b border-slate-200 sticky top-0 shadow-sm z-10">
                             <tr>
@@ -1085,20 +1154,20 @@
                                     $mValorTotal = ((float) $mStock) * $mValorUnitario;
                                 @endphp
                                 <tr class="merma-row hover:bg-rose-50/40 transition-colors" data-valor="{{ $mValorTotal }}" data-date="{{ $fechaISO }}" data-user="{{ $usuarioMerma }}">
-                                    <td class="px-6 py-3.5 text-slate-500 font-medium">{{ $fechaMerma }}</td>
-                                    <td class="px-6 py-3.5 font-bold text-slate-800 searchable">{{ $mNombre }}</td>
-                                    <td class="px-6 py-3.5 text-center searchable">
+                                    <td data-label="Fecha" class="px-6 py-3.5 text-slate-500 font-medium">{{ $fechaMerma }}</td>
+                                    <td class="merma-prod px-6 py-3.5 font-bold text-slate-800 searchable">{{ $mNombre }}</td>
+                                    <td data-label="Lote" class="px-6 py-3.5 text-center searchable">
                                         <span class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 font-mono font-extrabold text-[12px] border border-slate-300">{{ $mLoteCodigo }}</span>
                                     </td>
-                                    <td class="px-6 py-3.5 text-slate-700 font-semibold searchable">{{ $usuarioMerma }}</td>
-                                    <td class="px-6 py-3.5 italic text-rose-600 max-w-[150px] truncate searchable" title="{{ $mMotivo }}">{{ $mMotivo }}</td>
-                                    <td class="px-6 py-3.5 text-center font-extrabold text-rose-600">{{ number_format($mStock, 0, ',', '.') }} u.</td>
-                                    <td class="px-6 py-3.5 text-center">
+                                    <td data-label="Responsable" class="px-6 py-3.5 text-slate-700 font-semibold searchable">{{ $usuarioMerma }}</td>
+                                    <td data-label="Motivo" class="merma-motivo px-6 py-3.5 italic text-rose-600 max-w-[150px] truncate searchable" title="{{ $mMotivo }}">{{ $mMotivo }}</td>
+                                    <td data-label="Cantidad" class="px-6 py-3.5 text-center font-extrabold text-rose-600">{{ number_format($mStock, 0, ',', '.') }} u.</td>
+                                    <td data-label="Valor total" class="px-6 py-3.5 text-center">
                                         <span class="inline-flex items-center px-2 py-1 rounded-lg text-[12px] font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono-das">
                                             - $ {{ number_format($mValorTotal, 0, ',', '.') }}
                                         </span>
                                     </td>
-                                    <td class="px-6 py-3.5 text-center">
+                                    <td data-label="Editar lote" class="px-6 py-3.5 text-center">
                                         <button type="button"
                                             onclick="openEditLote({{ \Illuminate\Support\Js::from($mLoteId) }}, {{ \Illuminate\Support\Js::from($mLoteCodigo) }}, {{ \Illuminate\Support\Js::from($mNombre) }}, 'Merma', {{ \Illuminate\Support\Js::from($mMotivo != 'Sin motivo especificado' ? $mMotivo : '') }}, {{ \Illuminate\Support\Js::from($mObj->categoria ?? 'General') }}, {{ \Illuminate\Support\Js::from($mObj->programa ?? '') }}, '{{ $mValorUnitario }}', '{{ $mStock }}', {{ \Illuminate\Support\Js::from(data_get($mObj, 'pasillo') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'estante') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'nivel') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'posicion') ?? '') }})"
                                             class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer inline-flex items-center justify-center" title="Editar Estado">
@@ -1128,12 +1197,12 @@
                     </table>
                 </div>
 
-                <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
-                    <div class="text-[13px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-3">
-                        <span>Mostrando <span id="mermasCount" class="text-rose-600 font-black">0</span> res.</span>
+                <div class="merma-pie px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center gap-3 shrink-0">
+                    <div class="merma-resumen text-[13px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-3">
+                        <span class="whitespace-nowrap">Mostrando <span id="mermasCount" class="text-rose-600 font-black">0</span> res.</span>
                         <div class="h-4 w-px bg-slate-300"></div>
-                        <span>Valor Total:
-                            <span id="mermaTotalDisplay" class="inline-flex items-center px-3 py-1.5 rounded-lg text-[13px] font-extrabold bg-rose-600 text-white font-mono-das ml-2 shadow-sm">
+                        <span class="whitespace-nowrap">Valor Total:
+                            <span id="mermaTotalDisplay" class="inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-extrabold bg-rose-600 text-white font-mono-das ml-2 shadow-sm">
                                 $ 0
                             </span>
                         </span>
@@ -1564,6 +1633,14 @@
         function closeMerma() {
             document.getElementById('mermaModal').classList.add('hidden');
         }
+
+        // escape cierra el modal abierto que esta mas arriba (edicion de lote primero)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || document.querySelector('.swal2-container')) return;
+            const modales = [['editLoteModal', closeEditLote], ['qrModal', closeQRModal], ['mermaModal', closeMerma], ['importModal', closeImport], ['HistoryModal', closeHistory], ['DepositModal', closeDeposit]];
+            const abierto = modales.find(([id]) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+            if (abierto) abierto[1]();
+        });
 
         function filterMermas() {
             const search = normalizeText(document.getElementById('mermaSearchInput')?.value || '');

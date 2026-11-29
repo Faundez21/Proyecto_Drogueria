@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Usuarios y Permisos')
+@section('title', 'Usuarios y Permisoss')
 @section('subtitle', 'Administración de cuentas de funcionarios, roles de acceso por vista y recuperación de contraseñas.')
 
 @section('actions')
@@ -159,8 +159,8 @@
                 <div>
                     <div class="flex items-center gap-2.5">
                         <h3 class="text-[15px] font-extrabold text-slate-800">Directorio de Usuarios y Accesos</h3>
-                        <span id="contadorUsuariosFiltrados" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200">
-                            {{ $totalUsuarios }} usuario(s)
+                        <span id="contadorUsuariosFiltrados" class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200">
+                            {{ $totalUsuarios }} {{ $totalUsuarios == 1 ? 'usuario' : 'usuarios' }}
                         </span>
                     </div>
                     <p class="text-[12px] text-slate-500 mt-0.5">Filtre y gestione los funcionarios según su rol asignado o estado de cuenta.</p>
@@ -496,7 +496,7 @@
                                             {{ $esAdminRol ? 'Acceso Total (' . count($modulos) . ' vistas)' : count($permisosSlugs) . ' de ' . count($modulos) . ' vista(s)' }}
                                         </span>
                                         <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                                            {{ $rol->users_count ?? 0 }} usuario(s)
+                                            {{ $rol->users_count ?? 0 }} {{ ($rol->users_count ?? 0) == 1 ? 'usuario' : 'usuarios' }}
                                         </span>
                                     </div>
 
@@ -590,7 +590,7 @@
                                 Rol <span class="text-rose-500">*</span></label>
                             <input type="text" id="role_name" name="name" required
                                 placeholder="Ej. Bodeguero, Encargado CESFAM, Químico Farmacéutico..."
-                                class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-[13px] font-semibold">
+                                class="w-full px-4 py-2.5 bg-white text-slate-800 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-[13px] font-semibold">
                         </div>
 
                         <div class="space-y-4 mb-5">
@@ -616,7 +616,7 @@
                                                 <input type="checkbox" name="modulos[]" value="{{ $key }}"
                                                     data-modulo="{{ $key }}"
                                                     onchange="updateRoleSelectedCount()"
-                                                    class="w-4 h-4 mt-0.5 accent-indigo-600 rounded role-modulo shrink-0">
+                                                    class="w-4 h-4 mt-0.5 text-indigo-600 accent-indigo-600 rounded role-modulo shrink-0">
                                                 <div class="min-w-0">
                                                     <div class="flex items-center gap-1.5 flex-wrap">
                                                         <span class="text-[12.5px] font-bold text-slate-800">{{ $info['label'] }}</span>
@@ -922,7 +922,7 @@
 
             const badge = document.getElementById('contadorUsuariosFiltrados');
             if (badge) {
-                badge.textContent = `${visibles} usuario(s)`;
+                badge.textContent = `${visibles} ${visibles === 1 ? 'usuario' : 'usuarios'}`;
             }
         }
 
