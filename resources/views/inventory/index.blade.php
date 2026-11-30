@@ -504,11 +504,11 @@
                         al <span class="font-bold text-slate-800">{{ $inventories->lastItem() ?? 0 }}</span> de <span class="font-bold text-slate-800">{{ $inventories->total() }}</span> registros
                     </div>
 
-                    <div class="flex items-center gap-1.5">
+                    <div class="paginacion-botones flex items-center gap-1.5">
                         @if ($inventories->onFirstPage())
-                            <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed">Anterior</span>
+                            <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed"><span class="pag-texto">Anterior</span><span class="pag-flecha" aria-hidden="true">&lsaquo;</span></span>
                         @else
-                            <a href="{{ $inventories->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors">Anterior</a>
+                            <a href="{{ $inventories->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors"><span class="pag-texto">Anterior</span><span class="pag-flecha" aria-hidden="true">&lsaquo;</span></a>
                         @endif
 
                         @php
@@ -527,7 +527,7 @@
                             @if ($i == $inventories->currentPage())
                                 <span class="w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-bold bg-blue-50 text-blue-600 border border-blue-100 shadow-sm">{{ $i }}</span>
                             @else
-                                <a href="{{ $inventories->url($i) }}" class="w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 transition-colors">{{ $i }}</a>
+                                <a href="{{ $inventories->url($i) }}" class="{{ abs($i - $inventories->currentPage()) == 2 ? 'pag-lejana ' : '' }}w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 transition-colors">{{ $i }}</a>
                             @endif
                         @endfor
 
@@ -539,9 +539,9 @@
                         @endif
 
                         @if ($inventories->hasMorePages())
-                            <a href="{{ $inventories->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors">Siguiente</a>
+                            <a href="{{ $inventories->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors"><span class="pag-texto">Siguiente</span><span class="pag-flecha" aria-hidden="true">&rsaquo;</span></a>
                         @else
-                            <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed">Siguiente</span>
+                            <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed"><span class="pag-texto">Siguiente</span><span class="pag-flecha" aria-hidden="true">&rsaquo;</span></span>
                         @endif
                     </div>
                 </div>

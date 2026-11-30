@@ -370,9 +370,9 @@
             <div class="p-6 bg-slate-50/40 border-b border-slate-200">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                     <div>
-                        <h3 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                        <h3 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-wide flex flex-wrap items-center gap-2">
                             2. Detalle de Extracción (Lotes en Stock)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200 lowercase">criterio fefo</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200 lowercase whitespace-nowrap">criterio fefo</span>
                         </h3>
                         <p class="text-[11.5px] text-slate-500 mt-0.5">Seleccione el producto o escanee el QR del lote para rebajar stock de bodega central.</p>
                     </div>
@@ -521,7 +521,7 @@
                 <div class="fefo-container"></div>
             </td>
             <td data-label="Programa" class="col-programa px-3 py-2.5 border-r border-slate-100 align-middle max-w-0">
-                <select name="programas[]" required
+                <select name="programas[]" required style="padding-right: 2rem;"
                     class="w-full max-w-full truncate bg-white border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-slate-700 outline-none shadow-xs cursor-pointer transition-colors">
                     <option value="" selected>Seleccione programa...</option>
                     @foreach ($programasLista ?? [] as $idxProg => $progOpt)
@@ -2168,6 +2168,8 @@
         let html5QrScanner = null;
         let availableCameras = [];
         let currentCameraIndex = 0;
+        // se abre con la camara trasera; el boton alterna entre trasera y frontal (sin pasar por cada lente del equipo)
+        let camaraFrontal = false;
 
         function playScannerBeep() {
             try {
@@ -2241,10 +2243,7 @@
             const loadingState = document.getElementById('scannerLoadingState');
             const statusTxt = document.getElementById('scannerStatusTxt');
 
-            let cameraConfig = { facingMode: "environment" };
-            if (availableCameras.length > 0 && availableCameras[currentCameraIndex]) {
-                cameraConfig = availableCameras[currentCameraIndex].id;
-            }
+            let cameraConfig = { facingMode: camaraFrontal ? "user" : "environment" };
 
             const scanConfig = {
                 fps: 15,
@@ -2275,7 +2274,7 @@
 
         async function switchScannerCamera() {
             if (availableCameras.length <= 1) return;
-            currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+            camaraFrontal = !camaraFrontal;
             const statusTxt = document.getElementById('scannerStatusTxt');
             if (statusTxt) statusTxt.textContent = 'Cambiando de cámara...';
             await startScannerWithCurrentCamera();

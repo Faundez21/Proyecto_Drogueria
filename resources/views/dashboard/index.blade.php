@@ -785,6 +785,8 @@
         let html5QrScanner = null;
         let availableCameras = [];
         let currentCameraIndex = 0;
+        // se abre con la camara trasera; el boton alterna entre trasera y frontal (sin pasar por cada lente del equipo)
+        let camaraFrontal = false;
 
         function playScannerBeep() {
             try {
@@ -852,10 +854,7 @@
             const loadingState = document.getElementById('scannerLoadingState');
             const statusTxt = document.getElementById('scannerStatusTxt');
 
-            let cameraConfig = { facingMode: "environment" };
-            if (availableCameras.length > 0 && availableCameras[currentCameraIndex]) {
-                cameraConfig = availableCameras[currentCameraIndex].id;
-            }
+            let cameraConfig = { facingMode: camaraFrontal ? "user" : "environment" };
 
             const scanConfig = {
                 fps: 15,
@@ -886,7 +885,7 @@
 
         async function switchScannerCamera() {
             if (availableCameras.length <= 1) return;
-            currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+            camaraFrontal = !camaraFrontal;
             const statusTxt = document.getElementById('scannerStatusTxt');
             if (statusTxt) statusTxt.textContent = 'Cambiando de cámara...';
             await startScannerWithCurrentCamera();

@@ -259,9 +259,9 @@
             <div class="p-6 bg-rose-50/20 border-b border-rose-100/60">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
                     <div>
-                        <h3 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                        <h3 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-wide flex flex-wrap items-center gap-2">
                             2. Detalle de Extracción Controlada
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 lowercase">receta / libro oficial</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 lowercase whitespace-nowrap">receta / libro oficial</span>
                         </h3>
                         <p class="text-[11.5px] text-slate-500 mt-0.5">Fármacos controlados, psicotrópicos y estupefacientes bajo custodia y registro reglamentario.</p>
                     </div>
@@ -404,8 +404,8 @@
                 <div class="fefo-container"></div>
             </td>
             <td data-label="Programa" class="col-programa px-3.5 py-2.5 border-r border-slate-100 align-middle">
-                <select name="programas[]" required
-                    class="w-full bg-white border border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-slate-700 outline-none shadow-xs cursor-pointer transition-colors">
+                <select name="programas[]" required style="padding-right: 2rem;"
+                    class="w-full truncate bg-white border border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 rounded-lg px-2.5 py-2 text-[12px] font-semibold text-slate-700 outline-none shadow-xs cursor-pointer transition-colors">
                     <option value="" selected>Seleccione programa...</option>
                     @foreach ($programasLista ?? [] as $idxProg => $progOpt)
                         <option value="{{ $progOpt }}">{{ $progOpt }}</option>
@@ -1906,6 +1906,8 @@
         let html5QrScanner = null;
         let availableCameras = [];
         let currentCameraIndex = 0;
+        // se abre con la camara trasera; el boton alterna entre trasera y frontal (sin pasar por cada lente del equipo)
+        let camaraFrontal = false;
 
         function playScannerBeep() {
             try {
@@ -1979,10 +1981,7 @@
             const loadingState = document.getElementById('scannerLoadingState');
             const statusTxt = document.getElementById('scannerStatusTxt');
 
-            let cameraConfig = { facingMode: "environment" };
-            if (availableCameras.length > 0 && availableCameras[currentCameraIndex]) {
-                cameraConfig = availableCameras[currentCameraIndex].id;
-            }
+            let cameraConfig = { facingMode: camaraFrontal ? "user" : "environment" };
 
             const scanConfig = {
                 fps: 15,
@@ -2013,7 +2012,7 @@
 
         async function switchScannerCamera() {
             if (availableCameras.length <= 1) return;
-            currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+            camaraFrontal = !camaraFrontal;
             const statusTxt = document.getElementById('scannerStatusTxt');
             if (statusTxt) statusTxt.textContent = 'Cambiando de cámara...';
             await startScannerWithCurrentCamera();

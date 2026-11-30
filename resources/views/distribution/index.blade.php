@@ -3386,6 +3386,9 @@
                             const destino = document.elementFromPoint(event.clientX, event.clientY) || event.target;
                             // sobre botones o paneles el navegador ya hace su propio click
                             if (destino.closest('button, a, input, select, textarea, label, [role="button"]')) return;
+                            // los paneles (panel de control, detalle de estanteria) ya reciben el click normal del toque:
+                            // si se repite, el panel se abre y se cierra al instante
+                            if (destino.closest('aside, .glass-panel, [x-on\\:click], [\\@click]')) return;
                             destino.dispatchEvent(new MouseEvent('click', {
                                 bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY
                             }));
