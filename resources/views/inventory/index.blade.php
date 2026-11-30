@@ -412,6 +412,7 @@
                                                                     $valorTotalLote = ((float) $stockLote) * $valorUnitarioLote;
                                                                     $loteCategoria = data_get($loteData, 'categoria') ?? 'General';
                                                                     $lotePrograma = data_get($loteData, 'programa') ?? '';
+                                                                    $fechaVencIso = !empty($fechaVencRaw) ? substr((string) $fechaVencRaw, 0, 10) : '';
                                                                 @endphp
                                                                 <tr class="lote-item-row hover:bg-slate-50 transition-colors" data-lote-code="{{ strtolower(trim($loteCodigo)) }}" data-pasillo="{{ strtolower(trim($pasilloVal)) }}" data-estante="{{ strtolower(trim($estanteVal)) }}">
                                                                     <td class="px-4 py-3">
@@ -476,7 +477,7 @@
                                                                     </td>
                                                                     <td class="px-4 py-3 text-center">
                                                                         <div class="inline-flex items-center justify-center">
-                                                                            <button type="button" onclick="openEditLote({{ \Illuminate\Support\Js::from($loteId) }}, {{ \Illuminate\Support\Js::from($loteCodigo) }}, {{ \Illuminate\Support\Js::from($nombreProducto) }}, {{ \Illuminate\Support\Js::from($estadoActualStr) }}, {{ \Illuminate\Support\Js::from($loteMotivo) }}, {{ \Illuminate\Support\Js::from($loteCategoria) }}, {{ \Illuminate\Support\Js::from($lotePrograma) }}, '{{ $valorUnitarioLote }}', '{{ $stockLote }}', {{ \Illuminate\Support\Js::from($pasilloVal ?? '') }}, {{ \Illuminate\Support\Js::from($estanteVal ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($loteData, 'nivel') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($loteData, 'posicion') ?? '') }})" class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer" title="Editar Estado y Ubicación">
+                                                                            <button type="button" onclick="openEditLote({{ \Illuminate\Support\Js::from($loteId) }}, {{ \Illuminate\Support\Js::from($loteCodigo) }}, {{ \Illuminate\Support\Js::from($nombreProducto) }}, {{ \Illuminate\Support\Js::from($estadoActualStr) }}, {{ \Illuminate\Support\Js::from($loteMotivo) }}, {{ \Illuminate\Support\Js::from($loteCategoria) }}, {{ \Illuminate\Support\Js::from($lotePrograma) }}, '{{ $valorUnitarioLote }}', '{{ $stockLote }}', {{ \Illuminate\Support\Js::from($pasilloVal ?? '') }}, {{ \Illuminate\Support\Js::from($estanteVal ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($loteData, 'nivel') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($loteData, 'posicion') ?? '') }}, {{ \Illuminate\Support\Js::from($fechaVencIso) }})" class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer" title="Editar Lote, Vencimiento, Estado y Ubicación">
                                                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                                                             </button>
                                                                         </div>
@@ -915,6 +916,26 @@
                             </div>
                         </div>
 
+                        <!-- codigo de lote y fecha de vencimiento -->
+                        <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <label class="block text-[11.5px] sm:text-[12px] font-bold text-slate-700 dark:text-slate-200 mb-2.5 flex items-center gap-1.5 uppercase tracking-wide">
+                                <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                Identificación de Lote y Vencimiento
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="modal_edit_lote" class="block text-[10px] sm:text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">N° de Lote</label>
+                                    <input type="text" id="modal_edit_lote" name="lote" maxlength="255" placeholder="Ej: LOT-2026-01 (vacío = S/L)"
+                                        class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3 py-2 text-[12px] sm:text-[12.5px] font-mono font-bold outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 shadow-2xs">
+                                </div>
+                                <div>
+                                    <label for="modal_edit_vencimiento" class="block text-[10px] sm:text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Fecha de Vencimiento</label>
+                                    <input type="date" id="modal_edit_vencimiento" name="fecha_vencimiento"
+                                        class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 px-3 py-2 text-[12px] sm:text-[12.5px] outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 shadow-2xs">
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- ubicacion fisica en bodega (distribucion) -->
                         <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700">
                             <label class="block text-[11.5px] sm:text-[12px] font-bold text-slate-700 dark:text-slate-200 mb-2.5 flex items-center gap-1.5 uppercase tracking-wide">
@@ -1152,6 +1173,8 @@
 
                                     $mValorUnitario = (float) (data_get($mObj, 'valor_neto_unitario') ?? 0);
                                     $mValorTotal = ((float) $mStock) * $mValorUnitario;
+                                    $mFechaVencRaw = data_get($mObj, 'fecha_vencimiento');
+                                    $mFechaVencIso = !empty($mFechaVencRaw) ? substr((string) $mFechaVencRaw, 0, 10) : '';
                                 @endphp
                                 <tr class="merma-row hover:bg-rose-50/40 transition-colors" data-valor="{{ $mValorTotal }}" data-date="{{ $fechaISO }}" data-user="{{ $usuarioMerma }}">
                                     <td data-label="Fecha" class="px-6 py-3.5 text-slate-500 font-medium">{{ $fechaMerma }}</td>
@@ -1169,8 +1192,8 @@
                                     </td>
                                     <td data-label="Editar lote" class="px-6 py-3.5 text-center">
                                         <button type="button"
-                                            onclick="openEditLote({{ \Illuminate\Support\Js::from($mLoteId) }}, {{ \Illuminate\Support\Js::from($mLoteCodigo) }}, {{ \Illuminate\Support\Js::from($mNombre) }}, 'Merma', {{ \Illuminate\Support\Js::from($mMotivo != 'Sin motivo especificado' ? $mMotivo : '') }}, {{ \Illuminate\Support\Js::from($mObj->categoria ?? 'General') }}, {{ \Illuminate\Support\Js::from($mObj->programa ?? '') }}, '{{ $mValorUnitario }}', '{{ $mStock }}', {{ \Illuminate\Support\Js::from(data_get($mObj, 'pasillo') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'estante') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'nivel') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'posicion') ?? '') }})"
-                                            class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer inline-flex items-center justify-center" title="Editar Estado">
+                                            onclick="openEditLote({{ \Illuminate\Support\Js::from($mLoteId) }}, {{ \Illuminate\Support\Js::from($mLoteCodigo) }}, {{ \Illuminate\Support\Js::from($mNombre) }}, 'Merma', {{ \Illuminate\Support\Js::from($mMotivo != 'Sin motivo especificado' ? $mMotivo : '') }}, {{ \Illuminate\Support\Js::from($mObj->categoria ?? 'General') }}, {{ \Illuminate\Support\Js::from($mObj->programa ?? '') }}, '{{ $mValorUnitario }}', '{{ $mStock }}', {{ \Illuminate\Support\Js::from(data_get($mObj, 'pasillo') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'estante') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'nivel') ?? '') }}, {{ \Illuminate\Support\Js::from(data_get($mObj, 'posicion') ?? '') }}, {{ \Illuminate\Support\Js::from($mFechaVencIso) }})"
+                                            class="p-1.5 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer inline-flex items-center justify-center" title="Editar Lote y Estado">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                         </button>
                                     </td>
@@ -1462,15 +1485,24 @@
             }
         });
 
-        function openEditLote(id, lote, producto, estado, motivo = '', categoria = '', programa = '', valorUnitario = 0, cantidad = 0, pasillo = '', estante = '', nivel = '', posicion = '') {
+        function openEditLote(id, lote, producto, estado, motivo = '', categoria = '', programa = '', valorUnitario = 0, cantidad = 0, pasillo = '', estante = '', nivel = '', posicion = '', fechaVencimiento = '') {
             const form = document.getElementById('editLoteForm');
             if (form) {
-                form.action = "/inventory/" + id;
+                form.action = "{{ url('inventory') }}/" + id;
                 form.dataset.loteId = id;
             }
 
             document.getElementById('modal_producto_nombre').textContent = producto;
             document.getElementById('modal_lote_nombre').textContent = "LOTE: " + lote;
+
+            const inpLote = document.getElementById('modal_edit_lote');
+            if (inpLote) {
+                inpLote.value = (lote && lote !== 'S/L') ? lote : '';
+            }
+            const inpVenc = document.getElementById('modal_edit_vencimiento');
+            if (inpVenc) {
+                inpVenc.value = fechaVencimiento || '';
+            }
 
             const fmt = (n) => '$ ' + Number(n || 0).toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
             const valorU = parseFloat(valorUnitario) || 0;

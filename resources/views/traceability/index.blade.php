@@ -96,6 +96,7 @@
                             <option value="Despacho Controlado" {{ request('tipo_movimiento') == 'Despacho Controlado' ? 'selected' : '' }}>Despacho Controlado</option>
                         @endif
                         <option value="Cambio de estado" {{ request('tipo_movimiento') == 'Cambio de estado' ? 'selected' : '' }}>Cambio de Estado (Cuarentena / Merma)</option>
+                        <option value="Reubicación" {{ request('tipo_movimiento') == 'Reubicación' ? 'selected' : '' }}>Reubicación en Bodega</option>
                         <option value="Despacho interno" {{ request('tipo_movimiento') == 'Despacho interno' ? 'selected' : '' }}>Despacho interno (desde establecimiento)</option>
                         <option value="Edición de recepción" {{ request('tipo_movimiento') == 'Edición de recepción' ? 'selected' : '' }}>Edición de recepción</option>
                     </select>
@@ -159,6 +160,8 @@
                                     $badgeBg = 'bg-indigo-50'; $badgeText = 'text-indigo-700'; $badgeBorder = 'border-indigo-200';
                                 } elseif($mov->tipo_movimiento == 'Edición de recepción') {
                                     $badgeBg = 'bg-violet-50'; $badgeText = 'text-violet-700'; $badgeBorder = 'border-violet-200';
+                                } elseif($mov->tipo_movimiento == 'Reubicación') {
+                                    $badgeBg = 'bg-teal-50'; $badgeText = 'text-teal-700'; $badgeBorder = 'border-teal-200';
                                 }
                                 $responsableMov = $mov->user ? trim($mov->user->name . ' ' . ($mov->user->last_name ?? '')) : null;
                             @endphp
@@ -449,6 +452,9 @@
                         } else if (mov.tipo === 'Edición de recepción') {
                             badgeBg = 'bg-violet-50 text-violet-700 border-violet-200';
                             dotColor = 'bg-violet-500 ring-violet-50';
+                        } else if (mov.tipo === 'Reubicación') {
+                            badgeBg = 'bg-teal-50 text-teal-700 border-teal-200';
+                            dotColor = 'bg-teal-500 ring-teal-50';
                         }
                         
                         html += `

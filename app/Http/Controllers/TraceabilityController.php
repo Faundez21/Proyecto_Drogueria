@@ -58,12 +58,12 @@ class TraceabilityController extends Controller
             ->count();
 
         $lotesActivos = Inventory::where('cantidad', '>', 0)
-            ->when(! $puedeVerControlados, fn ($q) => $q->where('categoria', '!=', 'Fármacos Controlados'))
+            ->when(! $puedeVerControlados, fn ($q) => $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])->whereNotIn('producto', $controladosLista))
             ->distinct('lote')
             ->count('lote');
 
         $alertas = Inventory::where('cantidad', '>', 0)
-            ->when(! $puedeVerControlados, fn ($q) => $q->where('categoria', '!=', 'Fármacos Controlados'))
+            ->when(! $puedeVerControlados, fn ($q) => $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])->whereNotIn('producto', $controladosLista))
             ->whereNotNull('fecha_vencimiento')
             ->where('fecha_vencimiento', '<=', Carbon::now()->addMonths($mesesAlerta))
             ->count();

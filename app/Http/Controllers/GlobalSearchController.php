@@ -33,8 +33,9 @@ class GlobalSearchController extends Controller
             try {
                 $inventario = DB::table('inventories')
                     ->where('cantidad', '>', 0)
-                    ->when(! $puedeVerControlados, function ($q) {
-                        $q->where('categoria', '!=', 'Fármacos Controlados');
+                    ->when(! $puedeVerControlados, function ($q) use ($controladosNombres) {
+                        $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])
+                            ->whereNotIn('producto', $controladosNombres);
                     })
                     ->where(function ($q) use ($searchTerm) {
                         $q->where('lote', 'LIKE', $searchTerm)
@@ -152,6 +153,7 @@ class GlobalSearchController extends Controller
             }
 
             $puedeVerControlados = $user->hasRole('Administrador') || $user->can('ver.despacho_controlado');
+            $controladosNombres = $puedeVerControlados ? [] : InventoryService::controlados();
 
             // solicitudes asignadas al usuario, o pendientes de asignar si es administrador
             if ($user->can('ver.despacho')) {
@@ -226,8 +228,9 @@ class GlobalSearchController extends Controller
                 $baseVenc = DB::table('inventories')
                     ->where('estado', 'Disponible')
                     ->where('cantidad', '>', 0)
-                    ->when(! $puedeVerControlados, function ($q) {
-                        $q->where('categoria', '!=', 'Fármacos Controlados');
+                    ->when(! $puedeVerControlados, function ($q) use ($controladosNombres) {
+                        $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])
+                            ->whereNotIn('producto', $controladosNombres);
                     })
                     ->whereNotNull('fecha_vencimiento');
 
@@ -277,7 +280,11 @@ class GlobalSearchController extends Controller
             if ($user->can('ver.cuarentena')) {
                 $baseCuar = DB::table('inventories')
                     ->where('estado', 'Cuarentena')
-                    ->where('cantidad', '>', 0);
+                    ->where('cantidad', '>', 0)
+                    ->when(! $puedeVerControlados, function ($q) use ($controladosNombres) {
+                        $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])
+                            ->whereNotIn('producto', $controladosNombres);
+                    });
                 $enCuarentena = (clone $baseCuar)->count();
 
                 if ($enCuarentena > 0) {
@@ -302,8 +309,9 @@ class GlobalSearchController extends Controller
                 $baseBajo = DB::table('inventories')
                     ->where('estado', 'Disponible')
                     ->where('cantidad', '>', 0)
-                    ->when(! $puedeVerControlados, function ($q) {
-                        $q->where('categoria', '!=', 'Fármacos Controlados');
+                    ->when(! $puedeVerControlados, function ($q) use ($controladosNombres) {
+                        $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])
+                            ->whereNotIn('producto', $controladosNombres);
                     })
                     ->whereRaw('cantidad <= CASE WHEN minimo > 0 THEN minimo ELSE 0 END');
                 $stockBajo = (clone $baseBajo)->count();
