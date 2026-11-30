@@ -143,7 +143,7 @@ class ReportController extends Controller
 
         // si aun asi son demasiados lotes, el pdf se recorta y avisa que descarguen el excel
         $limitePdf = 2500;
-        $totalItems = (clone $query)->count();
+        $totalItems = (clone $query)->reorder()->count();
         $isTruncated = $totalItems > $limitePdf;
 
         $inventories = $query->with(['aisle', 'shelf'])

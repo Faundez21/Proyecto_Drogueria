@@ -604,6 +604,35 @@
                 justify-content: center;
             }
         }
+        /* tablas de inventario, reportes y trazabilidad en celular y tablet (vertical y horizontal): se muestran todas las columnas y la tabla se desliza hacia el lado.
+           ademas de por ancho, se detecta cualquier pantalla tactil (tablets grandes en horizontal pasan los 1280 px) */
+        @media (max-width: 1279.98px), (hover: none) and (pointer: coarse) {
+            table.tabla-movil-desliza { min-width: 780px; }
+            table.tabla-movil-desliza > thead > tr > th.hidden,
+            table.tabla-movil-desliza > tbody > tr > td.hidden { display: table-cell !important; }
+            table.tabla-movil-desliza > colgroup > col.hidden { display: table-column !important; }
+            table.tabla-movil-desliza .resumen-movil { display: none !important; }
+        }
+        /* paginacion en celular: anterior/siguiente pasan a flechas y los botones no se salen de la tarjeta */
+        .paginacion-botones .pag-flecha { display: none; }
+        @media (max-width: 639.98px) {
+            .paginacion-botones { flex-wrap: wrap; justify-content: center; gap: .2rem; max-width: 100%; }
+            .paginacion-botones > .w-8 { width: 1.75rem; height: 1.75rem; }
+            .paginacion-botones > .pag-lejana { display: none; }
+            .paginacion-botones > span.px-1 { padding-left: 0; padding-right: 0; }
+            .paginacion-botones .pag-texto { display: none; }
+            .paginacion-botones .pag-flecha { display: inline; font-size: 18px; line-height: 1; font-weight: 700; }
+            .paginacion-botones > a:first-child, .paginacion-botones > span:first-child,
+            .paginacion-botones > a:last-child, .paginacion-botones > span:last-child { min-width: 1.75rem; height: 1.75rem; padding: 0 .4rem; display: inline-flex; align-items: center; justify-content: center; }
+        }
+        /* tablas dentro de los comprobantes (despacho, controlados, solicitudes) en celular: se deslizan hacia el lado en vez de partir las palabras */
+        @media (max-width: 639.98px) {
+            .swal2-html-container .max-h-56:not(.rec-resumen-caja) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .swal2-html-container .max-h-56:not(.rec-resumen-caja) > table { min-width: 480px; }
+            .swal2-html-container .max-h-56:not(.rec-resumen-caja) > table th,
+            .swal2-html-container .max-h-56:not(.rec-resumen-caja) > table td { white-space: nowrap; }
+            .swal2-html-container .max-h-56:not(.rec-resumen-caja) > table td:first-child { white-space: normal; min-width: 160px; }
+        }
     </style>
 </head>
 

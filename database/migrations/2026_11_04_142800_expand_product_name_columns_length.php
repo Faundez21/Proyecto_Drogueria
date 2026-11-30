@@ -9,6 +9,11 @@ return new class extends Migration
     // run the migrations
     public function up(): void
     {
+        // SQLite no impone límite estricto de longitud en VARCHAR ni soporta MODIFY / prefijos de índice
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         // 1. ampliar products.nombre a 1000 caracteres
         DB::statement("ALTER TABLE `products` MODIFY `nombre` VARCHAR(1000) NOT NULL");
 
@@ -59,6 +64,10 @@ return new class extends Migration
     // reverse the migrations
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement("ALTER TABLE `products` MODIFY `nombre` VARCHAR(255) NOT NULL");
 
         $hasInvIndex = collect(DB::select("SHOW INDEX FROM `inventories` WHERE Key_name = 'inventories_producto_index'"))->isNotEmpty();

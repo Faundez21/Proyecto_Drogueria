@@ -330,13 +330,13 @@
                             class="font-bold text-slate-800">{{ $providers->total() }}</span> proveedores
                     </div>
 
-                    <div class="flex items-center gap-1.5">
+                    <div class="paginacion-botones flex items-center gap-1.5">
                         @if ($providers->onFirstPage())
                             <span
-                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed">Anterior</span>
+                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed"><span class="pag-texto">Anterior</span><span class="pag-flecha" aria-hidden="true">&lsaquo;</span></span>
                         @else
                             <a href="{{ $providers->previousPageUrl() }}"
-                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors">Anterior</a>
+                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors"><span class="pag-texto">Anterior</span><span class="pag-flecha" aria-hidden="true">&lsaquo;</span></a>
                         @endif
 
                         @php
@@ -358,7 +358,7 @@
                                     class="w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-bold bg-blue-50 text-blue-600 border border-blue-100 shadow-sm">{{ $i }}</span>
                             @else
                                 <a href="{{ $providers->url($i) }}"
-                                    class="w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 transition-colors">{{ $i }}</a>
+                                    class="{{ abs($i - $providers->currentPage()) == 2 ? 'pag-lejana ' : '' }}w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 transition-colors">{{ $i }}</a>
                             @endif
                         @endfor
 
@@ -372,10 +372,10 @@
 
                         @if ($providers->hasMorePages())
                             <a href="{{ $providers->nextPageUrl() }}"
-                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors">Siguiente</a>
+                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors"><span class="pag-texto">Siguiente</span><span class="pag-flecha" aria-hidden="true">&rsaquo;</span></a>
                         @else
                             <span
-                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed">Siguiente</span>
+                                class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed"><span class="pag-texto">Siguiente</span><span class="pag-flecha" aria-hidden="true">&rsaquo;</span></span>
                         @endif
                     </div>
                 </div>
