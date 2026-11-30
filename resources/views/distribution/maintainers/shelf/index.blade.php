@@ -158,7 +158,7 @@
                                 <td class="px-6 py-4 text-center">
                                     <div class="flex justify-center items-center gap-1.5">
                                         <button type="button"
-                                            onclick='openShow({{ $shelf->id }}, {{ \Illuminate\Support\Js::from($shelf->name) }}, {{ \Illuminate\Support\Js::from($shelf->aisle->name ?? "Sin pasillo") }}, {{ \Illuminate\Support\Js::from($shelf->description) }}, {{ $shelf->capacidad ?? 0 }}, {{ $levelsCount }})'
+                                            onclick="openShow({{ $shelf->id }}, {{ \Illuminate\Support\Js::from($shelf->name) }}, {{ \Illuminate\Support\Js::from($shelf->aisle->name ?? "Sin pasillo") }}, {{ \Illuminate\Support\Js::from($shelf->description) }}, {{ $shelf->capacidad ?? 0 }}, {{ $levelsCount }})"
                                             class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                                             title="Ver estantería">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,7 +170,7 @@
                                         </button>
 
                                         <button type="button"
-                                            onclick='openEdit({{ $shelf->id }}, {{ \Illuminate\Support\Js::from($shelf->name) }}, {{ $shelf->aisle_id }}, {{ \Illuminate\Support\Js::from($shelf->description) }}, {{ $shelf->capacidad ?? 0 }})'
+                                            onclick="openEdit({{ $shelf->id }}, {{ \Illuminate\Support\Js::from($shelf->name) }}, {{ $shelf->aisle_id }}, {{ \Illuminate\Support\Js::from($shelf->description) }}, {{ $shelf->capacidad ?? 0 }})"
                                             class="p-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
                                             title="Editar estantería">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,7 +182,7 @@
                                         <form id="delete-shelf-{{ $shelf->id }}" action="{{ route('shelf.destroy', $shelf->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" onclick="confirmDeleteShelf('{{ $shelf->id }}', '{{ addslashes($shelf->name) }}')"
+                                            <button type="button" onclick="confirmDeleteShelf({{ $shelf->id }}, {{ \Illuminate\Support\Js::from($shelf->name) }})"
                                                 class="p-1.5 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                                 title="Eliminar estantería">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -646,7 +646,7 @@
             document.getElementById('editAisle').value = aisleId;
             document.getElementById('editDescription').value = description || '';
             document.getElementById('editCapacidad').value = capacidad || 0;
-            document.getElementById('editForm').action = '/shelf/' + id;
+            document.getElementById('editForm').action = "{{ url('shelf') }}/" + id;
         }
 
         function closeEdit() {

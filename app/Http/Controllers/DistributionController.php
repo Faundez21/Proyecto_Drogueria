@@ -14,8 +14,12 @@ class DistributionController extends Controller
     {
         $shelves = Shelf::with(['aisle', 'levels.positions'])->get();
 
+        $user = auth()->user();
+        $puedeVerControlados = $user && ($user->hasRole('Administrador') || $user->can('ver.despacho_controlado'));
+
         $stock = Inventory::where('estado', 'Disponible')
             ->where('cantidad', '>', 0)
+            ->when(! $puedeVerControlados, fn ($q) => $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])->whereNotIn('producto', \App\Services\InventoryService::controlados()))
             ->orderBy('producto')
             ->get([
                 'producto',

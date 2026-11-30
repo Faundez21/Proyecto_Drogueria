@@ -9,7 +9,7 @@
         const style = document.createElement('style');
         style.id = 'lote-status-swal-styles';
         style.textContent = `
-            // variables base (modo claro)
+            /* variables base (modo claro) */
             :root {
                 --ls-popup-bg: #ffffff;
                 --ls-popup-border: #e2e8f0;
@@ -28,7 +28,7 @@
                 --ls-chip-text: #334155;
                 --ls-chip-border: #cbd5e1;
 
-                // variantes de color en modo claro
+                /* variantes de color en modo claro */
                 --ls-amber-bg: #fffbeb;
                 --ls-amber-bg-soft: rgba(245, 158, 11, 0.10);
                 --ls-amber-border: #fde68a;
@@ -62,7 +62,7 @@
                 --ls-teal-badge-text: #0f766e;
             }
 
-            // variables para modo oscuro (html.dark)
+            /* variables para modo oscuro (html.dark) */
             html.dark {
                 --ls-popup-bg: #1e293b;
                 --ls-popup-border: #334155;
@@ -81,7 +81,7 @@
                 --ls-chip-text: #e2e8f0;
                 --ls-chip-border: #3b4f6e;
 
-                // variantes de color en modo oscuro
+                /* variantes de color en modo oscuro */
                 --ls-amber-bg: rgba(245, 158, 11, 0.12);
                 --ls-amber-bg-soft: rgba(245, 158, 11, 0.18);
                 --ls-amber-border: rgba(245, 158, 11, 0.38);
@@ -115,7 +115,7 @@
                 --ls-teal-badge-text: #5eead4;
             }
 
-            // contenedor general del popup sweetalert2
+            /* contenedor general del popup sweetalert2 */
             .swal2-popup.ls-swal-popup {
                 background: var(--ls-popup-bg) !important;
                 color: var(--ls-text) !important;
@@ -126,7 +126,7 @@
                 font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif !important;
             }
 
-            // solucion al parche blanco del icono success de sweetalert2 en dark mode
+            /* solucion al parche blanco del icono success de sweetalert2 en dark mode */
             .swal2-popup.ls-swal-popup .swal2-success-circular-line-left,
             .swal2-popup.ls-swal-popup .swal2-success-circular-line-right,
             .swal2-popup.ls-swal-popup .swal2-success-fix {
@@ -194,7 +194,7 @@
                 box-shadow: none !important;
             }
 
-            // paletas tematicas aplicadas por clase (.ls-theme-amber | rose | emerald | teal)
+            /* paletas tematicas aplicadas por clase (.ls-theme-amber | rose | emerald | teal) */
             .ls-theme-amber {
                 --t-bg: var(--ls-amber-bg);
                 --t-bg-soft: var(--ls-amber-bg-soft);
@@ -232,7 +232,7 @@
                 --t-badge-text: var(--ls-teal-badge-text);
             }
 
-            // estructura del comprobante de exito
+            /* estructura del comprobante de exito */
             .ls-receipt {
                 text-align: left;
                 color: var(--ls-text);
@@ -333,7 +333,7 @@
                 font-weight: 800;
             }
 
-            // ficha / tabla del lote actualizado
+            /* ficha / tabla del lote actualizado */
             .ls-section-label {
                 font-size: 0.68rem;
                 font-weight: 800;
@@ -346,8 +346,16 @@
             .ls-table-wrap {
                 border: 1px solid var(--ls-table-border);
                 border-radius: 12px;
-                overflow: hidden;
+                overflow-x: auto;
+                overflow-y: hidden;
                 background: var(--ls-table-row-bg);
+            }
+            /* en celular la tabla se desliza hacia el lado en vez de partir las palabras letra por letra */
+            @media (max-width: 640px) {
+                .ls-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+                .ls-table { min-width: 560px; }
+                .ls-table th, .ls-table td { white-space: nowrap; }
+                .ls-table td:first-child { white-space: normal; min-width: 170px; }
             }
 
             .ls-table {
@@ -407,7 +415,7 @@
                 border: 1px solid var(--ls-chip-border);
             }
 
-            // badges de estado (disponible, cuarentena, merma)
+            /* badges de estado (disponible, cuarentena, merma) */
             .ls-status-badge {
                 display: inline-flex;
                 align-items: center;
@@ -459,7 +467,7 @@
                 border: 1px solid var(--ls-chip-border);
             }
 
-            // caja de motivo / justificacion
+            /* caja de motivo / justificacion */
             .ls-reason-box {
                 background: var(--ls-card-bg);
                 border: 1px solid var(--ls-card-border);
@@ -482,7 +490,7 @@
                 margin: 0.1rem 0 0;
             }
 
-            // estilos para modales de confirmacion previa
+            /* estilos para modales de confirmacion previa */
             .ls-confirm-wrap {
                 text-align: left;
                 display: flex;

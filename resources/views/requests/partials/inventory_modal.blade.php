@@ -56,7 +56,7 @@
                             @if (isset($productosLista) && count($productosLista) > 0)
                                 @foreach ($productosLista as $prodNombre)
                                     <div class="req-search-item px-3.5 py-2.5 text-[12.5px] font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-900 cursor-pointer transition-colors flex items-center justify-between"
-                                        onclick="selectReqSearchProduct('{{ addslashes($prodNombre) }}')">
+                                        onclick="selectReqSearchProduct({{ \Illuminate\Support\Js::from($prodNombre) }})">
                                         <span>{{ $prodNombre }}</span>
                                         <svg class="w-3.5 h-3.5 text-slate-300 hover:text-teal-600" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">

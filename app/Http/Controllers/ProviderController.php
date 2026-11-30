@@ -48,8 +48,8 @@ class ProviderController extends Controller
             $query->orderBy('created_at', 'desc');
         }
 
-        $total = $query->count();
-        $activos = (clone $query)->where('status', 'activo')->count();
+        $total = (clone $query)->reorder()->count();
+        $activos = (clone $query)->reorder()->where('status', 'activo')->count();
         $porcentajeActivos = $total > 0 ? round(($activos / $total) * 100) : 0;
 
         $mesActual = Carbon::now()->month;

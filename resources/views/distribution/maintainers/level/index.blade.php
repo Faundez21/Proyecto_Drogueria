@@ -154,7 +154,7 @@
                                 <td class="px-6 py-4 text-center">
                                     <div class="flex justify-center items-center gap-1.5">
                                         <button type="button"
-                                            onclick='openShow({{ $level->id }}, {{ $level->number }}, {{ \Illuminate\Support\Js::from($shelfName) }}, {{ \Illuminate\Support\Js::from($level->description) }}, {{ $positionsCount }})'
+                                            onclick="openShow({{ $level->id }}, {{ $level->number }}, {{ \Illuminate\Support\Js::from($shelfName) }}, {{ \Illuminate\Support\Js::from($level->description) }}, {{ $positionsCount }})"
                                             class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                                             title="Ver nivel">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -166,7 +166,7 @@
                                         </button>
 
                                         <button type="button"
-                                            onclick='openEdit({{ $level->id }}, {{ \Illuminate\Support\Js::from($level->number) }}, {{ $level->shelf_id }}, {{ \Illuminate\Support\Js::from($level->description) }})'
+                                            onclick="openEdit({{ $level->id }}, {{ \Illuminate\Support\Js::from($level->number) }}, {{ $level->shelf_id }}, {{ \Illuminate\Support\Js::from($level->description) }})"
                                             class="p-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
                                             title="Editar nivel">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -618,7 +618,7 @@
             document.getElementById('editNumber').value = number;
             document.getElementById('editShelfId').value = shelfId;
             document.getElementById('editDescription').value = description || '';
-            document.getElementById('editForm').action = '/level/' + id;
+            document.getElementById('editForm').action = "{{ url('level') }}/" + id;
         }
 
         function closeEdit() {

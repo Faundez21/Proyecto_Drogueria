@@ -19,7 +19,8 @@ class QuarantineController extends Controller
         $controladosLista = InventoryService::controlados();
 
         if (! $puedeVerControlados) {
-            $query->where('categoria', '!=', 'Fármacos Controlados');
+            $query->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])
+                ->whereNotIn('producto', $controladosLista);
         }
 
         if ($request->filled('search')) {
@@ -93,7 +94,7 @@ class QuarantineController extends Controller
         if ($historial->isEmpty()) {
             $historial = Inventory::with('user')
                 ->where('estado', 'Cuarentena')
-                ->when(! $puedeVerControlados, fn ($q) => $q->where('categoria', '!=', 'Fármacos Controlados'))
+                ->when(! $puedeVerControlados, fn ($q) => $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])->whereNotIn('producto', $controladosLista))
                 ->orderBy('updated_at', 'desc')
                 ->limit(200)
                 ->get();

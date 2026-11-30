@@ -621,6 +621,11 @@ div[id$="Modal"], div[id*="modal"], div[id*="Modal"] {
     margin-bottom: 0 !important;
 }
 
+/* el aviso de ubicacion del modal de edicion de lote tambien lleva "modal" en su id: recupera su separacion */
+#modal_edit_ubicacion_status {
+    margin-top: 0.625rem !important;
+}
+
 /* diseno base y scroll para modales de historial (#historymodal) */
 #HistoryModal:not(.hidden) {
     display: flex !important;

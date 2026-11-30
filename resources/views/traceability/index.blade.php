@@ -96,6 +96,7 @@
                             <option value="Despacho Controlado" {{ request('tipo_movimiento') == 'Despacho Controlado' ? 'selected' : '' }}>Despacho Controlado</option>
                         @endif
                         <option value="Cambio de estado" {{ request('tipo_movimiento') == 'Cambio de estado' ? 'selected' : '' }}>Cambio de Estado (Cuarentena / Merma)</option>
+                        <option value="Reubicación" {{ request('tipo_movimiento') == 'Reubicación' ? 'selected' : '' }}>Reubicación en Bodega</option>
                         <option value="Despacho interno" {{ request('tipo_movimiento') == 'Despacho interno' ? 'selected' : '' }}>Despacho interno (desde establecimiento)</option>
                         <option value="Edición de recepción" {{ request('tipo_movimiento') == 'Edición de recepción' ? 'selected' : '' }}>Edición de recepción</option>
                     </select>
@@ -125,7 +126,7 @@
 
         <!-- tabla principal -->
         <div class="overflow-x-auto w-full">
-            <table class="w-full text-left border-collapse lg:table-fixed lg:min-w-[780px]">
+            <table class="tabla-movil-desliza w-full text-left border-collapse lg:table-fixed lg:min-w-[780px]">
                 <colgroup>
                     <col style="width: 29%">
                     <col style="width: 14%">
@@ -159,6 +160,8 @@
                                     $badgeBg = 'bg-indigo-50'; $badgeText = 'text-indigo-700'; $badgeBorder = 'border-indigo-200';
                                 } elseif($mov->tipo_movimiento == 'Edición de recepción') {
                                     $badgeBg = 'bg-violet-50'; $badgeText = 'text-violet-700'; $badgeBorder = 'border-violet-200';
+                                } elseif($mov->tipo_movimiento == 'Reubicación') {
+                                    $badgeBg = 'bg-teal-50'; $badgeText = 'text-teal-700'; $badgeBorder = 'border-teal-200';
                                 }
                                 $responsableMov = $mov->user ? trim($mov->user->name . ' ' . ($mov->user->last_name ?? '')) : null;
                             @endphp
@@ -172,7 +175,7 @@
                                             <p class="font-extrabold text-[13px] leading-snug text-slate-800 lg:truncate" title="{{ $mov->producto }}">{{ $mov->producto }}</p>
                                             <p class="font-mono text-[10.5px] font-semibold text-slate-500 mt-0.5 lg:truncate">Lote: {{ $mov->lote }} · Vence: {{ $mov->fecha_vencimiento ? \Carbon\Carbon::parse($mov->fecha_vencimiento)->format('d/m/Y') : 'N/A' }}</p>
                                             {{-- en movil el origen y el estado van bajo el producto --}}
-                                            <p class="lg:hidden text-[11px] font-semibold text-slate-600 mt-1 leading-snug">{{ $mov->origen_destino }} · {{ \Carbon\Carbon::parse($mov->fecha_hora)->format('d/m/Y H:i') }} · <span class="uppercase text-slate-400">{{ in_array(strtolower($mov->estado_lote ?? ''), ['cuarentena', 'establecimiento', 'merma']) ? ucfirst(strtolower($mov->estado_lote)) : 'Vigente' }}</span></p>
+                                            <p class="resumen-movil lg:hidden text-[11px] font-semibold text-slate-600 mt-1 leading-snug">{{ $mov->origen_destino }} · {{ \Carbon\Carbon::parse($mov->fecha_hora)->format('d/m/Y H:i') }} · <span class="uppercase text-slate-400">{{ in_array(strtolower($mov->estado_lote ?? ''), ['cuarentena', 'establecimiento', 'merma']) ? ucfirst(strtolower($mov->estado_lote)) : 'Vigente' }}</span></p>
                                         </div>
                                     </div>
                                 </td>
@@ -251,11 +254,11 @@
                 Mostrando del <span class="font-bold text-slate-800">{{ $movements->firstItem() ?? 0 }}</span> al <span class="font-bold text-slate-800">{{ $movements->lastItem() ?? 0 }}</span> de <span class="font-bold text-slate-800">{{ $movements->total() }}</span> registros
             </div>
 
-            <div class="flex items-center gap-1.5">
+            <div class="paginacion-botones flex items-center gap-1.5">
                 @if ($movements->onFirstPage())
-                    <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed">Anterior</span>
+                    <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed"><span class="pag-texto">Anterior</span><span class="pag-flecha" aria-hidden="true">&lsaquo;</span></span>
                 @else
-                    <a href="{{ $movements->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors">Anterior</a>
+                    <a href="{{ $movements->previousPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors"><span class="pag-texto">Anterior</span><span class="pag-flecha" aria-hidden="true">&lsaquo;</span></a>
                 @endif
 
                 @php
@@ -274,7 +277,7 @@
                     @if ($i == $movements->currentPage())
                         <span class="w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-bold bg-blue-50 text-blue-600 border border-blue-100 shadow-sm">{{ $i }}</span>
                     @else
-                        <a href="{{ $movements->url($i) }}" class="w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 transition-colors">{{ $i }}</a>
+                        <a href="{{ $movements->url($i) }}" class="{{ abs($i - $movements->currentPage()) == 2 ? 'pag-lejana ' : '' }}w-8 h-8 flex items-center justify-center rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 transition-colors">{{ $i }}</a>
                     @endif
                 @endfor
 
@@ -286,9 +289,9 @@
                 @endif
 
                 @if ($movements->hasMorePages())
-                    <a href="{{ $movements->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors">Siguiente</a>
+                    <a href="{{ $movements->nextPageUrl() }}" class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 transition-colors"><span class="pag-texto">Siguiente</span><span class="pag-flecha" aria-hidden="true">&rsaquo;</span></a>
                 @else
-                    <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed">Siguiente</span>
+                    <span class="px-3 py-1.5 rounded-lg text-[13px] font-medium border border-slate-200 text-slate-400 bg-slate-50 cursor-not-allowed"><span class="pag-texto">Siguiente</span><span class="pag-flecha" aria-hidden="true">&rsaquo;</span></span>
                 @endif
             </div>
         </div>
@@ -298,29 +301,29 @@
     <!-- ventana modal para visualizar la ficha clinica del lote -->
     <div id="modal-lot-details" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 transition-all">
         <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-md" onclick="closeLotDetails()"></div>
-        <div class="relative w-full max-w-5xl rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-2xl flex flex-col max-h-[92vh] my-auto">
+        <div class="relative w-full max-w-5xl rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-2xl flex flex-col max-h-[92vh] my-auto" style="max-height: min(92vh, calc(100dvh - 1.5rem));">
 
             <!-- cabecera del modal -->
-            <div class="flex items-center justify-between p-6 bg-slate-800 shrink-0">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-slate-700 border border-slate-600 flex items-center justify-center text-teal-400">
+            <div class="flex items-center justify-between gap-3 p-4 sm:p-6 bg-slate-800 shrink-0">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <div class="hidden sm:flex w-12 h-12 shrink-0 rounded-xl bg-slate-700 border border-slate-600 items-center justify-center text-teal-400">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                     </div>
-                    <div>
-                        <h3 class="text-[18px] font-black text-white tracking-wide">Ficha de Trazabilidad</h3>
-                        <p class="font-mono text-[13px] font-semibold text-slate-400 mt-0.5" id="modal-subtitle">Cargando...</p>
+                    <div class="min-w-0">
+                        <h3 class="text-[16px] sm:text-lg font-black text-white tracking-wide">Ficha de Trazabilidad</h3>
+                        <p class="font-mono text-[11.5px] sm:text-[13px] font-semibold text-slate-400 mt-0.5 break-words" id="modal-subtitle">Cargando...</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeLotDetails()" class="p-2.5 rounded-xl text-slate-400 hover:text-white bg-slate-700 hover:bg-rose-600 transition-colors cursor-pointer shadow-sm">
+                <button type="button" onclick="closeLotDetails()" class="shrink-0 p-2.5 rounded-xl text-slate-400 hover:text-white bg-slate-700 hover:bg-rose-600 transition-colors cursor-pointer shadow-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
             <!-- cuerpo divido en columnas -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 overflow-y-auto bg-white h-full">
+            <div class="grid grid-cols-1 lg:grid-cols-2 overflow-y-auto bg-white flex-1 min-h-0">
                 
                 <!-- columna de detalles de origen -->
-                <div class="p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/50">
+                <div class="p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/50">
                     <h4 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-widest mb-5 flex items-center gap-2">
                         <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         Datos Comerciales de Ingreso
@@ -331,10 +334,10 @@
                 </div>
 
                 <!-- columna de linea de tiempo -->
-                <div class="p-6 lg:p-8 bg-white">
+                <div class="p-4 sm:p-6 lg:p-8 bg-white">
                     <h4 class="text-[12px] font-extrabold text-slate-800 uppercase tracking-widest mb-5 flex items-center gap-2">
                         <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Linea de Vida Fisica (Kardex)
+                        Línea de Vida Física (Kardex)
                     </h4>
                     <div id="timeline-container" class="space-y-6">
                         <div class="text-center text-slate-400 py-10 text-sm">Construyendo línea de tiempo...</div>
@@ -449,17 +452,20 @@
                         } else if (mov.tipo === 'Edición de recepción') {
                             badgeBg = 'bg-violet-50 text-violet-700 border-violet-200';
                             dotColor = 'bg-violet-500 ring-violet-50';
+                        } else if (mov.tipo === 'Reubicación') {
+                            badgeBg = 'bg-teal-50 text-teal-700 border-teal-200';
+                            dotColor = 'bg-teal-500 ring-teal-50';
                         }
                         
                         html += `
                         <div class="relative">
                             <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full ${dotColor} border-2 border-white ring-4"></div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                                <div class="flex justify-between items-start mb-2">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-widest ${badgeBg} border">
+                            <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap ${badgeBg} border">
                                         ${escHtmlGlobal(mov.tipo)} (${mov.cantidad > 0 ? '+'+mov.cantidad : mov.cantidad})
                                     </span>
-                                    <p class="font-mono text-[11px] font-bold text-slate-400">${mov.fecha}</p>
+                                    <p class="font-mono text-[11px] font-bold text-slate-400 whitespace-nowrap">${mov.fecha}</p>
                                 </div>
                                 <h4 class="text-[13px] font-black text-slate-800 leading-tight">${esc(mov.origen_destino)}</h4>
                                 <p class="text-[11.5px] font-medium text-slate-500 mt-1">Ref: <span class="text-slate-700 font-bold">${esc(mov.documento)}</span>${mov.responsable ? ` · <span class="text-teal-700 font-semibold">Resp: ${esc(mov.responsable)}</span>` : ''}</p>

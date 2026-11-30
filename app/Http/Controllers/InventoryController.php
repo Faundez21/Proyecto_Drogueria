@@ -350,9 +350,15 @@ class InventoryController extends Controller
     // actualiza el estado (mandar a cuarentena, merma o disponible) o reasigna ubicacion fisica desde el modal
     public function update(Request $request, string $id)
     {
+        if ($request->has('fecha_vencimiento') && trim((string) $request->input('fecha_vencimiento')) === '') {
+            $request->merge(['fecha_vencimiento' => null]);
+        }
+
         $request->validate([
             'estado' => 'required|in:Cuarentena,Disponible,Merma',
             'motivo' => 'nullable|string|max:1000',
+            'lote' => 'nullable|string|max:255',
+            'fecha_vencimiento' => 'nullable|date',
             'pasillo' => 'nullable|string|max:50',
             'estante' => 'nullable|string|max:50',
             'nivel' => 'nullable|string|max:100',
@@ -381,17 +387,31 @@ class InventoryController extends Controller
         if ($estadoNuevo !== $inventory->estado && in_array($estadoNuevo, ['Cuarentena', 'Merma'], true) && trim((string) $request->input('motivo')) === '') {
             return $rechazar("Indique el motivo para pasar el lote a {$estadoNuevo}.");
         }
-        if ($estadoNuevo === 'Disponible' && $inventory->fecha_vencimiento && strtotime($inventory->fecha_vencimiento) < strtotime(date('Y-m-d'))) {
-            return $rechazar('El lote está vencido: no puede volver a Disponible.');
+        $fechaVencEvaluar = $request->has('fecha_vencimiento')
+            ? ($request->filled('fecha_vencimiento') ? trim((string) $request->input('fecha_vencimiento')) : null)
+            : $inventory->fecha_vencimiento;
+        if ($estadoNuevo === 'Disponible' && $fechaVencEvaluar && strtotime($fechaVencEvaluar) < strtotime(date('Y-m-d'))) {
+            return $rechazar('La fecha de vencimiento está vencida: un lote vencido no puede quedar en estado Disponible (debe pasar a Merma).');
         }
 
         $estadoAnterior = $inventory->estado;
+        $loteAnterior = $inventory->lote ?? 'S/L';
+        $vencimientoAnterior = $inventory->fecha_vencimiento ? date('Y-m-d', strtotime($inventory->fecha_vencimiento)) : null;
         $pasilloAnterior = $inventory->pasillo;
         $estanteAnterior = $inventory->estante;
         $nivelAnterior = $inventory->nivel;
         $posicionAnterior = $inventory->posicion;
 
         $data = $request->only(['estado', 'motivo']);
+        if ($request->has('lote')) {
+            $loteRaw = trim((string) $request->input('lote'));
+            $data['lote'] = ($loteRaw === '' || strtoupper($loteRaw) === 'S/L') ? 'S/L' : $loteRaw;
+        }
+        if ($request->has('fecha_vencimiento')) {
+            $data['fecha_vencimiento'] = $request->filled('fecha_vencimiento')
+                ? date('Y-m-d', strtotime((string) $request->input('fecha_vencimiento')))
+                : null;
+        }
 
         // si el pasillo no cambio y el estante viene vacio se conserva la ubicacion actual del lote
         $pasilloIgual = mb_strtolower(trim((string) $request->input('pasillo'))) === mb_strtolower(trim((string) $inventory->pasillo));
@@ -500,6 +520,11 @@ class InventoryController extends Controller
 
         $inventory->update($data);
 
+        $loteActual = $inventory->lote ?? 'S/L';
+        $vencimientoActual = $inventory->fecha_vencimiento ? date('Y-m-d', strtotime($inventory->fecha_vencimiento)) : null;
+        $cambioLote = $loteActual !== $loteAnterior;
+        $cambioVencimiento = $vencimientoActual !== $vencimientoAnterior;
+
         $cambioUbicacion = ($inventory->pasillo ?? '') !== ($pasilloAnterior ?? '')
             || ($inventory->estante ?? '') !== ($estanteAnterior ?? '')
             || ($inventory->nivel ?? '') !== ($nivelAnterior ?? '')
@@ -520,7 +545,22 @@ class InventoryController extends Controller
         if (!empty($posicionAnterior)) $ubicAntTxt[] = "Posición {$posicionAnterior}";
         $detUbicAnterior = !empty($ubicAntTxt) ? implode(' · ', $ubicAntTxt) : 'Sin asignar (P.A)';
 
+        $detalleLoteVenc = [];
+        if ($cambioLote) {
+            $detalleLoteVenc[] = "Lote: {$loteAnterior} → {$loteActual}";
+        }
+        if ($cambioVencimiento) {
+            $vAntTxt = $vencimientoAnterior ? date('d/m/Y', strtotime($vencimientoAnterior)) : 'Sin fecha';
+            $vActTxt = $vencimientoActual ? date('d/m/Y', strtotime($vencimientoActual)) : 'Sin fecha';
+            $detalleLoteVenc[] = "Vencimiento: {$vAntTxt} → {$vActTxt}";
+        }
+        $strDetalleLoteVenc = !empty($detalleLoteVenc) ? implode(' · ', $detalleLoteVenc) : '';
+
         if ($cambioEstado) {
+            $origenEstado = 'Desde: ' . $estadoAnterior . ' / Hacia: ' . $inventory->estado;
+            if ($strDetalleLoteVenc !== '') {
+                $origenEstado .= ' (' . $strDetalleLoteVenc . ')';
+            }
             StockMovement::create([
                 'inventory_id' => $inventory->id,
                 'user_id' => Auth::id(),
@@ -530,11 +570,15 @@ class InventoryController extends Controller
                 'tipo_movimiento' => 'Cambio de estado',
                 'cantidad' => $inventory->cantidad,
                 'fecha_hora' => now(),
-                'origen_destino' => 'Desde: ' . $estadoAnterior . ' / Hacia: ' . $inventory->estado,
+                'origen_destino' => $origenEstado,
                 'documento_respaldo' => $request->filled('motivo') ? $request->input('motivo') : 'Gestión de inventario',
                 'estado_lote' => $inventory->estado,
             ]);
         } elseif ($cambioUbicacion) {
+            $origenUbic = 'Ubicación asignada: ' . $detUbic;
+            if ($strDetalleLoteVenc !== '') {
+                $origenUbic .= ' · ' . $strDetalleLoteVenc;
+            }
             StockMovement::create([
                 'inventory_id' => $inventory->id,
                 'user_id' => Auth::id(),
@@ -544,8 +588,22 @@ class InventoryController extends Controller
                 'tipo_movimiento' => 'Reubicación',
                 'cantidad' => $inventory->cantidad,
                 'fecha_hora' => now(),
-                'origen_destino' => 'Ubicación asignada: ' . $detUbic,
+                'origen_destino' => $origenUbic,
                 'documento_respaldo' => 'Ordenamiento en bodega',
+                'estado_lote' => $inventory->estado,
+            ]);
+        } elseif ($cambioLote || $cambioVencimiento) {
+            StockMovement::create([
+                'inventory_id' => $inventory->id,
+                'user_id' => Auth::id(),
+                'producto' => $inventory->producto,
+                'lote' => $inventory->lote,
+                'fecha_vencimiento' => $inventory->fecha_vencimiento,
+                'tipo_movimiento' => 'Cambio de estado',
+                'cantidad' => 0,
+                'fecha_hora' => now(),
+                'origen_destino' => 'Actualización de lote: ' . $strDetalleLoteVenc,
+                'documento_respaldo' => 'Actualización en inventario',
                 'estado_lote' => $inventory->estado,
             ]);
         }

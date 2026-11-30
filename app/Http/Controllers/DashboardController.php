@@ -80,7 +80,12 @@ class DashboardController extends Controller
             $establecimientosFiltro = $nombresNoCesfam;
         }
 
-        $invQuery = Inventory::query();
+        $usuarioPanel = auth()->user();
+        $puedeVerControlados = $usuarioPanel && ($usuarioPanel->hasRole('Administrador') || $usuarioPanel->can('ver.despacho_controlado'));
+        $controladosLista = $puedeVerControlados ? [] : InventoryService::controlados();
+
+        $invQuery = Inventory::query()
+            ->when(! $puedeVerControlados, fn ($q) => $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes'])->whereNotIn('producto', $controladosLista));
         if ($categoria) {
             $invQuery->where('categoria', $categoria);
         }
@@ -437,9 +442,6 @@ class DashboardController extends Controller
         )->orderBy('controlled_dispatches.created_at', 'desc')->take(6)->get();
 
         // los controlados solo los ve quien tiene permiso para ellos
-        $usuarioPanel = auth()->user();
-        $puedeVerControlados = $usuarioPanel && ($usuarioPanel->hasRole('Administrador') || $usuarioPanel->can('ver.despacho_controlado'));
-        $controladosLista = $puedeVerControlados ? [] : InventoryService::controlados();
         if (! $puedeVerControlados) {
             $lastCtrlDispatches = collect();
             $recentMovements = $recentMovements->reject(fn ($m) => in_array($m->producto, $controladosLista, true))->values();
@@ -474,7 +476,12 @@ class DashboardController extends Controller
         }
 
         // listas para los selectores
-        $categoriasLista = Inventory::whereNotNull('categoria')->where('categoria', '!=', '')->distinct()->orderBy('categoria')->pluck('categoria');
+        $categoriasLista = Inventory::whereNotNull('categoria')
+            ->where('categoria', '!=', '')
+            ->when(! $puedeVerControlados, fn ($q) => $q->whereNotIn('categoria', ['Fármacos Controlados', 'Estupefacientes']))
+            ->distinct()
+            ->orderBy('categoria')
+            ->pluck('categoria');
         $programasLista = Inventory::whereNotNull('programa')->where('programa', '!=', '')->distinct()->orderBy('programa')->pluck('programa')
             ->unique()
             ->sort()

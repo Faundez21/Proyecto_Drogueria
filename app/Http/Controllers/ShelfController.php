@@ -75,10 +75,12 @@ class ShelfController extends Controller
         $datos['capacidad'] = (int) ($datos['capacidad'] ?? 0);
 
         $shelf->update($datos);
+        $shelf->load('aisle');
 
         $shelf->inventories()->update([
             'estante' => $shelf->name,
             'aisle_id' => $shelf->aisle_id,
+            'pasillo' => $shelf->aisle?->name ?? 'P.A',
         ]);
 
         return redirect()->route('shelf.index')->with('success', 'Estantería actualizada exitosamente.');

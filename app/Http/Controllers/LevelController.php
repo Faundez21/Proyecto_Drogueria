@@ -68,6 +68,15 @@ class LevelController extends Controller
         }
 
         $level->update($request->all());
+        $level->load('shelf.aisle');
+
+        $level->inventories()->update([
+            'nivel' => (string) $level->number,
+            'shelf_id' => $level->shelf_id,
+            'estante' => $level->shelf?->name ?? 'P.A',
+            'aisle_id' => $level->shelf?->aisle_id,
+            'pasillo' => $level->shelf?->aisle?->name ?? 'P.A',
+        ]);
 
         return redirect()->route('level.index')->with('success', 'Nivel editado correctamente.');
 

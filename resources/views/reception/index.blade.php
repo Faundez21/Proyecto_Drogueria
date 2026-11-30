@@ -367,6 +367,8 @@
                         <div class="border-2 border-dashed border-teal-300 rounded-lg bg-white overflow-hidden shadow-sm w-full">
                             <canvas id="pad_receptor" width="400" height="150" class="cursor-crosshair touch-none w-full"></canvas>
                         </div>
+                        <button type="button" id="btn_limpiar_firma_receptor"
+                            class="mt-2 text-[11px] font-bold text-slate-400 hover:text-rose-500 transition-colors">Limpiar Firma de Recepción</button>
                     </div>
                 </div>
 
@@ -475,7 +477,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                                    <button onclick="openDetailModal({{ json_encode($rec) }}, '{{ addslashes($rec->provider->name ?? $rec->provider->nombre ?? 'N/A') }}', '{{ $rec->provider->rut ?? 'N/A' }}', '{{ route('reception.pdf', $rec->id) }}')" class="text-teal-600 hover:text-teal-800 font-medium bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
+                                    <button onclick="openDetailModal({{ \Illuminate\Support\Js::from($rec) }}, {{ \Illuminate\Support\Js::from($rec->provider->name ?? $rec->provider->nombre ?? 'N/A') }}, {{ \Illuminate\Support\Js::from($rec->provider->rut ?? 'N/A') }}, {{ \Illuminate\Support\Js::from(route('reception.pdf', $rec->id)) }})" class="text-teal-600 hover:text-teal-800 font-medium bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
                                         Ver Detalle
                                     </button>
                                     @can('ver.recepcion')
@@ -1477,6 +1479,7 @@
             const padOptions = { penColor: 'rgb(15, 23, 42)', backgroundColor: 'rgba(255, 255, 255, 1)' };
             const padRecElem = document.getElementById('pad_receptor');
             const signatureRec = window.crearSignaturePad ? window.crearSignaturePad(padRecElem, padOptions) : new SignaturePad(padRecElem, padOptions);
+            document.getElementById('btn_limpiar_firma_receptor').addEventListener('click', () => signatureRec.clear());
 
             // 4. limpieza del formulario completo
             document.getElementById('btn_limpiar').addEventListener('click', function(e) {
