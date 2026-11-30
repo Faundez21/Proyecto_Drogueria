@@ -477,7 +477,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                                    <button onclick="openDetailModal({{ json_encode($rec) }}, '{{ addslashes($rec->provider->name ?? $rec->provider->nombre ?? 'N/A') }}', '{{ $rec->provider->rut ?? 'N/A' }}', '{{ route('reception.pdf', $rec->id) }}')" class="text-teal-600 hover:text-teal-800 font-medium bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
+                                    <button onclick="openDetailModal({{ \Illuminate\Support\Js::from($rec) }}, {{ \Illuminate\Support\Js::from($rec->provider->name ?? $rec->provider->nombre ?? 'N/A') }}, {{ \Illuminate\Support\Js::from($rec->provider->rut ?? 'N/A') }}, {{ \Illuminate\Support\Js::from(route('reception.pdf', $rec->id)) }})" class="text-teal-600 hover:text-teal-800 font-medium bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
                                         Ver Detalle
                                     </button>
                                     @can('ver.recepcion')

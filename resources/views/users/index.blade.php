@@ -386,7 +386,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="button"
-                                                onclick="confirmToggleStatus('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ $user->status ?? 'activo' }}')"
+                                                onclick="confirmToggleStatus({{ $user->id }}, {{ \Illuminate\Support\Js::from($user->name) }}, {{ \Illuminate\Support\Js::from($user->status ?? 'activo') }})"
                                                 class="p-1.5 rounded-lg border transition-colors cursor-pointer {{ ($user->status ?? 'activo') === 'activo' ? 'text-rose-600 bg-rose-50 hover:bg-rose-100 border-rose-200' : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200' }}"
                                                 title="{{ ($user->status ?? 'activo') === 'activo' ? 'Desactivar usuario' : 'Activar usuario' }}">
                                                 @if (($user->status ?? 'activo') === 'activo')
@@ -532,7 +532,7 @@
 
                                 <div class="flex items-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
                                     <button type="button"
-                                        onclick='openRoleForm({{ json_encode(['id' => $rol->id, 'name' => $rol->name, 'modulos' => $permisosSlugs]) }})'
+                                        onclick="openRoleForm({{ \Illuminate\Support\Js::from(['id' => $rol->id, 'name' => $rol->name, 'modulos' => $permisosSlugs]) }})"
                                         class="px-3.5 py-2 text-[12px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -546,7 +546,7 @@
                                             class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" onclick="confirmDeleteRole('{{ $rol->id }}', '{{ addslashes($rol->name) }}')"
+                                            <button type="button" onclick="confirmDeleteRole({{ $rol->id }}, {{ \Illuminate\Support\Js::from($rol->name) }})"
                                                 class="px-3 py-2 text-[12px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer">
                                                 Eliminar
                                             </button>

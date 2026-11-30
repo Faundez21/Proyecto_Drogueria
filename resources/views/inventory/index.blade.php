@@ -97,7 +97,7 @@
                             @if (isset($productosLista) && count($productosLista) > 0)
                                 @foreach ($productosLista as $prodNombre)
                                     <div class="search-item px-4 py-2.5 text-[12.5px] font-medium text-slate-700 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-700 hover:text-teal-900 dark:hover:text-teal-300 cursor-pointer transition-colors flex items-center justify-between gap-3"
-                                        onclick="selectSearchProduct('{{ $prodNombre }}')">
+                                        onclick="selectSearchProduct({{ \Illuminate\Support\Js::from($prodNombre) }})">
                                         <span class="break-words leading-snug flex-1">{{ $prodNombre }}</span>
                                         <svg class="w-3.5 h-3.5 text-slate-300 shrink-0 hover:text-teal-600" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
@@ -340,7 +340,7 @@
                                         </span>
                                     </td>
                                     <td class="px-2.5 sm:px-4 xl:px-6 py-4 text-center" onclick="event.stopPropagation()">
-                                        <button type="button" onclick="openQRModal('{{ e($proxLoteId) }}', '{{ e($nombreProducto) }}', '{{ e($proxLoteCodigo) }}', '{{ e($proxLoteVencText) }}', '{{ $proxLoteStock }}', 'Droguería DAS')" class="p-2 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold" title="Generar Etiqueta QR del lote más próximo a vencer">
+                                        <button type="button" onclick="openQRModal({{ \Illuminate\Support\Js::from($proxLoteId) }}, {{ \Illuminate\Support\Js::from($nombreProducto) }}, {{ \Illuminate\Support\Js::from($proxLoteCodigo) }}, {{ \Illuminate\Support\Js::from($proxLoteVencText) }}, {{ \Illuminate\Support\Js::from($proxLoteStock) }}, 'Droguería DAS')" class="p-2 text-teal-600 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-all border border-teal-200 shadow-sm cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold" title="Generar Etiqueta QR del lote más próximo a vencer">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                                         </button>
                                     </td>

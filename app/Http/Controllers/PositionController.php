@@ -71,7 +71,17 @@ class PositionController extends Controller
         }
 
         $position->update($request->all());
+        $position->load('level.shelf.aisle');
 
+        $position->inventories()->update([
+            'posicion' => $position->name,
+            'level_id' => $position->level_id,
+            'nivel' => $position->level ? (string) $position->level->number : null,
+            'shelf_id' => $position->level?->shelf_id,
+            'estante' => $position->level?->shelf?->name ?? 'P.A',
+            'aisle_id' => $position->level?->shelf?->aisle_id,
+            'pasillo' => $position->level?->shelf?->aisle?->name ?? 'P.A',
+        ]);
 
         return redirect()
             ->route('position.index')

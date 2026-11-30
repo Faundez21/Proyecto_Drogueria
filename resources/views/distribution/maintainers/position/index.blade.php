@@ -155,7 +155,7 @@
                                 <td class="px-6 py-4 text-center">
                                     <div class="flex justify-center items-center gap-1.5">
                                         <button type="button"
-                                            onclick='openShow({{ $position->id }}, {{ \Illuminate\Support\Js::from($position->name) }}, {{ \Illuminate\Support\Js::from($lvlNumber ?? "Sin nivel") }}, {{ \Illuminate\Support\Js::from($position->description) }}, {{ \Illuminate\Support\Js::from($shelfName) }})'
+                                            onclick="openShow({{ $position->id }}, {{ \Illuminate\Support\Js::from($position->name) }}, {{ \Illuminate\Support\Js::from($lvlNumber ?? "Sin nivel") }}, {{ \Illuminate\Support\Js::from($position->description) }}, {{ \Illuminate\Support\Js::from($shelfName) }})"
                                             class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                                             title="Ver posición">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,7 +167,7 @@
                                         </button>
 
                                         <button type="button"
-                                            onclick='openEdit({{ $position->id }}, {{ \Illuminate\Support\Js::from($position->name) }}, {{ $position->level_id }}, {{ \Illuminate\Support\Js::from($position->description) }})'
+                                            onclick="openEdit({{ $position->id }}, {{ \Illuminate\Support\Js::from($position->name) }}, {{ $position->level_id }}, {{ \Illuminate\Support\Js::from($position->description) }})"
                                             class="p-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
                                             title="Editar posición">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,7 +179,7 @@
                                         <form id="delete-position-{{ $position->id }}" action="{{ route('position.destroy', $position->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" onclick="confirmDeletePosition('{{ $position->id }}', '{{ addslashes($position->name) }}')"
+                                            <button type="button" onclick="confirmDeletePosition({{ $position->id }}, {{ \Illuminate\Support\Js::from($position->name) }})"
                                                 class="p-1.5 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                                 title="Eliminar posición">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -616,7 +616,7 @@
             document.getElementById('editName').value = name;
             document.getElementById('editLevel').value = levelId;
             document.getElementById('editDescription').value = description || '';
-            document.getElementById('editForm').action = '/position/' + id;
+            document.getElementById('editForm').action = "{{ url('position') }}/" + id;
         }
 
         function closeEdit() {

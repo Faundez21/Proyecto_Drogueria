@@ -153,7 +153,7 @@
                                 <td class="px-6 py-4 text-center">
                                     <div class="flex justify-center items-center gap-1.5">
                                         <button type="button"
-                                            onclick='openShow({{ $aisle->id }}, {{ \Illuminate\Support\Js::from($aisle->name) }}, {{ \Illuminate\Support\Js::from($aisle->description) }}, {{ $shelvesCount }}, {{ \Illuminate\Support\Js::from($colorHex) }})'
+                                            onclick="openShow({{ $aisle->id }}, {{ \Illuminate\Support\Js::from($aisle->name) }}, {{ \Illuminate\Support\Js::from($aisle->description) }}, {{ $shelvesCount }}, {{ \Illuminate\Support\Js::from($colorHex) }})"
                                             class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                                             title="Ver detalle">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,7 +165,7 @@
                                         </button>
 
                                         <button type="button"
-                                            onclick='openEdit({{ $aisle->id }}, {{ \Illuminate\Support\Js::from($aisle->name) }}, {{ \Illuminate\Support\Js::from($aisle->description) }}, {{ \Illuminate\Support\Js::from($colorHex) }})'
+                                            onclick="openEdit({{ $aisle->id }}, {{ \Illuminate\Support\Js::from($aisle->name) }}, {{ \Illuminate\Support\Js::from($aisle->description) }}, {{ \Illuminate\Support\Js::from($colorHex) }})"
                                             class="p-1.5 text-teal-600 hover:text-teal-800 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
                                             title="Editar pasillo">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,7 +177,7 @@
                                         <form id="delete-aisle-{{ $aisle->id }}" action="{{ route('aisle.destroy', $aisle->id) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" onclick="confirmDeleteAisle('{{ $aisle->id }}', '{{ addslashes($aisle->name) }}')"
+                                            <button type="button" onclick="confirmDeleteAisle({{ $aisle->id }}, {{ \Illuminate\Support\Js::from($aisle->name) }})"
                                                 class="p-1.5 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                                 title="Eliminar pasillo">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -596,7 +596,7 @@
             document.getElementById('editDescription').value = description || '';
             const colorInput = document.getElementById('editColor');
             if (colorInput && color) colorInput.value = color;
-            document.getElementById('editForm').action = '/aisle/' + id;
+            document.getElementById('editForm').action = "{{ url('aisle') }}/" + id;
         }
 
         function closeEdit() {
