@@ -173,7 +173,7 @@
                     });
                 @endphp
 
-                <table class="w-full text-left border-collapse sm:min-w-[560px] 2xl:min-w-[900px]">
+                <table class="tabla-movil-desliza w-full text-left border-collapse sm:min-w-[560px] 2xl:min-w-[900px]">
                     <thead>
                         <tr class="text-[12px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
                             <th scope="col" class="px-2.5 sm:px-4 xl:px-6 py-4 w-14 text-center whitespace-nowrap"><span class="hidden sm:inline">Detalle</span></th>
@@ -233,7 +233,7 @@
                                     <td class="px-2.5 sm:px-4 xl:px-6 py-4">
                                         <span class="font-bold text-slate-800">{{ $nombreProducto }}</span>
                                         @php $programaResumen = is_object($primerLote) ? ($primerLote->programa ?? '') : ''; @endphp
-                                        <div class="2xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+                                        <div class="resumen-movil 2xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
                                             <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">{{ $categoriaLote }}</span>
                                             <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold {{ $programaResumen ? 'bg-indigo-50 text-indigo-700 border-indigo-100' : 'bg-slate-50 text-slate-400 border-slate-100' }} border whitespace-nowrap">{{ $programaResumen ?: 'Sin programa' }}</span>
                                             <span class="lg:hidden text-[11px] font-semibold uppercase text-slate-400 whitespace-nowrap">{{ $lotes->count() }} lote(s)</span>

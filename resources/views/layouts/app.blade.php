@@ -604,6 +604,15 @@
                 justify-content: center;
             }
         }
+        /* tablas de inventario, reportes y trazabilidad en celular y tablet (vertical y horizontal): se muestran todas las columnas y la tabla se desliza hacia el lado.
+           ademas de por ancho, se detecta cualquier pantalla tactil (tablets grandes en horizontal pasan los 1280 px) */
+        @media (max-width: 1279.98px), (hover: none) and (pointer: coarse) {
+            table.tabla-movil-desliza { min-width: 780px; }
+            table.tabla-movil-desliza > thead > tr > th.hidden,
+            table.tabla-movil-desliza > tbody > tr > td.hidden { display: table-cell !important; }
+            table.tabla-movil-desliza > colgroup > col.hidden { display: table-column !important; }
+            table.tabla-movil-desliza .resumen-movil { display: none !important; }
+        }
     </style>
 </head>
 

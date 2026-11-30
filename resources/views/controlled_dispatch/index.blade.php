@@ -240,7 +240,7 @@
 
                     <!-- campo especial para recetas cheque -->
                     <div class="md:col-span-2">
-                        <label class="block text-[12px] font-bold text-rose-700 mb-1.5">Numeros de Serie - Recetas Cheque
+                        <label class="block text-[12px] font-bold text-rose-700 mb-1.5">Números de Serie - Recetas Cheque
                             (Opcional)</label>
                         <input type="text" name="series_recetas" placeholder="Ej: Serie 0001 al 0050"
                             class="w-full bg-rose-50 border border-rose-200 text-slate-900 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 block py-2 px-3 text-[13px] shadow-sm transition-all outline-none">
