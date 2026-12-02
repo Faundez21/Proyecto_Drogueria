@@ -134,10 +134,11 @@ class DispatchController extends Controller
         $esTraspasoInterno = ! $solicitudVinculada;
         $motivoTraspaso = trim((string) ($validated['motivo_traspaso'] ?? ''));
 
-        // despacho externo: sale de la bodega central (inventario de la droguería) o del stock de un establecimiento de la red
-        $desdeBodega = $validated['clasificacion'] === 'Externo' && ($validated['establecimiento_origen'] ?? '') === 'Bodega Central';
+        // despacho externo: por defecto sale de la bodega central (inventario de la drogueria)
+        $origenInput = trim((string) ($validated['establecimiento_origen'] ?? ''));
+        $desdeBodega = $validated['clasificacion'] === 'Externo' && ($origenInput === '' || $origenInput === 'Bodega Central');
         $origenRegistrado = $validated['clasificacion'] === 'Externo' && ! $desdeBodega
-            ? InventoryService::establecimientoRegistrado($validated['establecimiento_origen'] ?? null)
+            ? InventoryService::establecimientoRegistrado($origenInput)
             : null;
 
         if ($validated['clasificacion'] === 'Externo' && $solicitudVinculada) {
@@ -211,7 +212,7 @@ class DispatchController extends Controller
                 'correlativo' => $correlativo,
                 'fecha_despacho' => $validated['fecha_despacho'],
                 'clasificacion' => $validated['clasificacion'],
-                'establecimiento_origen' => $desdeBodega ? 'Bodega Central' : ($origenRegistrado['nombre'] ?? null),
+                'establecimiento_origen' => $origenRegistrado['nombre'] ?? null,
                 'estado_liberacion' => $validated['estado_liberacion'],
                 'establecimiento_destino' => $destino,
                 'direccion_destino' => $validated['direccion_destino'] ?? null,
@@ -309,7 +310,7 @@ class DispatchController extends Controller
 
                     InventoryService::registrarMovimiento($batch, [
                         'user_id' => Auth::id(),
-                        'tipo_movimiento' => 'Despacho',
+                        'tipo_movimiento' => $validated['clasificacion'] === 'Externo' ? 'Despacho externo' : 'Despacho',
                         'cantidad' => -$asignacion['cantidad'],
                         'fecha_hora' => now(),
                         'origen_destino' => 'Hacia: ' . $destino,

@@ -301,18 +301,7 @@
                     </div>
 
                     <!-- div dinamico para destino externo -->
-                    <div id="div_externo" class="md:col-span-2 hidden min-w-0 space-y-3">
-                        <div>
-                            <label for="establecimiento_origen" class="block text-[12px] font-bold text-slate-700 mb-1.5">Sale del stock de <span class="text-rose-500">*</span></label>
-                            <select id="establecimiento_origen" onchange="aplicarOrigenProductos(); excluirOrigenDeDestinos()" class="w-full max-w-full truncate bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all cursor-pointer outline-none">
-                                <option value="" disabled selected>Seleccione el establecimiento de origen...</option>
-                                <option value="Bodega Central">Bodega Central (inventario de la droguería)</option>
-                                @foreach (\App\Services\InventoryService::establecimientos() as $estOrigen)
-                                    @php $conStock = count($stockEstablecimientos[$estOrigen['nombre']] ?? []); @endphp
-                                    <option value="{{ $estOrigen['nombre'] }}">{{ $estOrigen['nombre'] }}{{ $conStock ? " ({$conStock} productos con stock)" : ' (sin stock registrado)' }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                    <div id="div_externo" class="md:col-span-2 hidden min-w-0">
                         <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Tipo y Destino Externo <span
                                 class="text-rose-500">*</span></label>
                         <div class="flex flex-col sm:flex-row gap-3">
@@ -328,7 +317,7 @@
                             </select>
                             <input type="text" id="establecimiento_externo" autocomplete="off"
                                 oninput="autocompletarDireccionDestino()" onchange="autocompletarDireccionDestino()"
-                                placeholder="Nombre institución/destino..."
+                                placeholder="Ej: Droguería Hualpén, CESFAM Penco, Hospital Higueras..."
                                 class="w-full sm:w-3/5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all outline-none">
                         </div>
                     </div>
@@ -1565,12 +1554,13 @@
                     }
 
                     const clasif = document.getElementById('clasificacion_select')?.value || 'Interno';
+                    const origenSelVal = (document.getElementById('establecimiento_origen')?.value || '').trim();
+                    const saleDeEstablecimiento = clasif === 'Externo' && Boolean(origenSelVal && origenSelVal !== 'Bodega Central');
                     let destinatario = '';
                     if (clasif === 'Externo') {
                         const ext = (document.getElementById('establecimiento_externo')?.value || '').trim();
                         const tipoExt = (document.getElementById('tipo_externo')?.value || '').trim();
-                        const origen = (document.getElementById('establecimiento_origen')?.value || '').trim();
-                        destinatario = (tipoExt ? tipoExt + ' - ' : '') + (ext || 'Destino Externo') + (origen ? ' (sale del stock de ' + origen + ')' : '');
+                        destinatario = (tipoExt ? tipoExt + ' - ' : '') + (ext || 'Destino Externo') + (saleDeEstablecimiento ? ' (sale del stock de ' + origenSelVal + ')' : '');
                     } else {
                         const selInt = document.getElementById('establecimiento_interno');
                         destinatario = selInt && selInt.selectedIndex >= 0 && selInt.value
@@ -1603,7 +1593,7 @@
 
                     Swal.fire({
                         title: '¿Confirmar Emisión de Despacho?',
-                        html: `Se emitirá la guía de despacho para <strong>${destinatario}</strong> con <strong>${itemsCount}</strong> producto(s)${textoUnidades}.<br><span class="text-[12px] text-slate-500 mt-1 block">${clasif === 'Externo' && document.getElementById('establecimiento_origen')?.value !== 'Bodega Central' ? 'Se descontará del stock del establecimiento de origen; la bodega central no cambia.' : 'El stock de los lotes asignados se rebajará según orden FEFO.'}</span>${esModoTraspasoInterno() ? `<span class="text-[12px] text-amber-700 font-semibold mt-2 block">Despacho sin solicitud${(!signatureRecibe || signatureRecibe.isEmpty()) ? ': quedará «Pendiente de recepción» hasta que firme quien recibe.' : '.'}</span>` : ''}`,
+                        html: `Se emitirá la guía de despacho para <strong>${destinatario}</strong> con <strong>${itemsCount}</strong> producto(s)${textoUnidades}.<br><span class="text-[12px] text-slate-500 mt-1 block">${saleDeEstablecimiento ? 'Se descontará del stock del establecimiento de origen; la bodega central no cambia.' : 'El stock de los lotes asignados se rebajará según orden FEFO.'}</span>${esModoTraspasoInterno() ? `<span class="text-[12px] text-amber-700 font-semibold mt-2 block">Despacho sin solicitud${(!signatureRecibe || signatureRecibe.isEmpty()) ? ': quedará «Pendiente de recepción» hasta que firme quien recibe.' : '.'}</span>` : ''}`,
                         icon: 'question',
                         showCancelButton: true,
                         confirmButtonColor: '#0f766e',
@@ -1727,8 +1717,8 @@
                 selExtTipo.removeAttribute('required');
                 inpExtDest.removeAttribute('name');
                 inpExtDest.removeAttribute('required');
-                selOrigen.removeAttribute('name');
-                selOrigen.removeAttribute('required');
+                selOrigen?.removeAttribute('name');
+                selOrigen?.removeAttribute('required');
 
                 inpDir.readOnly = true;
                 inpDir.classList.add('bg-slate-50', 'cursor-not-allowed');
@@ -1749,8 +1739,10 @@
 
                 selExtTipo.setAttribute('name', 'tipo_externo_despacho');
                 selExtTipo.setAttribute('required', 'true');
-                selOrigen.setAttribute('name', 'establecimiento_origen');
-                selOrigen.setAttribute('required', 'true');
+                if (selOrigen) {
+                    selOrigen.setAttribute('name', 'establecimiento_origen');
+                    selOrigen.setAttribute('required', 'true');
+                }
                 inpExtDest.setAttribute('name', 'establecimiento_destino');
                 inpExtDest.setAttribute('required', 'true');
 
@@ -1765,8 +1757,7 @@
             }
 
             actualizarModoTraspaso();
-            // el externo ofrece productos del establecimiento de origen, el interno los de bodega
-            if (val !== modoProductosActual) aplicarOrigenProductos();
+            if (selOrigen && val !== modoProductosActual) aplicarOrigenProductos();
         }
 
         // stock real de cada establecimiento, para el despacho externo
@@ -1776,12 +1767,13 @@
 
         function aplicarOrigenProductos() {
             const modo = document.getElementById('clasificacion_select').value;
+            const selOrigenEl = document.getElementById('establecimiento_origen');
             const plantilla = document.getElementById('rowTemplate').content.querySelector('select[name="productos[]"]');
             if (!opcionesBodega) opcionesBodega = Array.from(plantilla.options).map(o => o.cloneNode(true));
 
             // externo desde un establecimiento: se ofrecen sus productos; desde la bodega central, los de bodega
-            if (modo === 'Externo' && document.getElementById('establecimiento_origen').value !== 'Bodega Central') {
-                const origen = document.getElementById('establecimiento_origen').value;
+            if (modo === 'Externo' && selOrigenEl && selOrigenEl.value !== 'Bodega Central') {
+                const origen = selOrigenEl.value;
                 const items = origen ? (STOCK_ESTABLECIMIENTOS[origen] || []) : [];
                 const vacia = document.createElement('option');
                 vacia.value = '';

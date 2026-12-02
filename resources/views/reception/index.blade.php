@@ -477,7 +477,13 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                                    <button onclick="openDetailModal({{ \Illuminate\Support\Js::from($rec) }}, {{ \Illuminate\Support\Js::from($rec->provider->name ?? $rec->provider->nombre ?? 'N/A') }}, {{ \Illuminate\Support\Js::from($rec->provider->rut ?? 'N/A') }}, {{ \Illuminate\Support\Js::from(route('reception.pdf', $rec->id)) }})" class="text-teal-600 hover:text-teal-800 font-medium bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
+                                    @php
+                                        $respUserRec = $rec->inventories->firstWhere('user_id', '!=', null)?->user;
+                                        $respNombreRec = $respUserRec ? trim($respUserRec->name . ' ' . ($respUserRec->last_name ?? '')) : 'Sin registro';
+                                        $respCargoRec = $respUserRec ? ($respUserRec->getRoleNames()->first() ?? '') : '';
+                                        $respLabelRec = $respCargoRec ? "{$respNombreRec} · {$respCargoRec}" : $respNombreRec;
+                                    @endphp
+                                    <button onclick="openDetailModal({{ \Illuminate\Support\Js::from($rec) }}, {{ \Illuminate\Support\Js::from($rec->provider->name ?? $rec->provider->nombre ?? 'N/A') }}, {{ \Illuminate\Support\Js::from($rec->provider->rut ?? 'N/A') }}, {{ \Illuminate\Support\Js::from(route('reception.pdf', $rec->id)) }}, {{ \Illuminate\Support\Js::from($respLabelRec) }})" class="text-teal-600 hover:text-teal-800 font-medium bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md text-xs cursor-pointer whitespace-nowrap">
                                         Ver Detalle
                                     </button>
                                     @can('ver.recepcion')
@@ -647,17 +653,20 @@
 
                     <!-- firma modal -->
                     <div class="flex justify-center mt-4">
-                        <div class="bg-white p-3 rounded-lg border border-slate-200 text-center h-24 w-64">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 text-center min-h-24 w-72 flex flex-col justify-between">
                             <p class="text-[11px] text-slate-500 font-semibold mb-1 uppercase">Firma Recepción</p>
-                            <img id="m_img_receptor" src="" class="hidden mx-auto max-h-12" alt="Firma">
-                            <span id="m_no_firma_receptor" class="text-xs text-slate-400 italic">No registrada</span>
+                            <div class="my-1">
+                                <img id="m_img_receptor" src="" class="hidden mx-auto max-h-12" alt="Firma">
+                                <span id="m_no_firma_receptor" class="text-xs text-slate-400 italic">No registrada</span>
+                            </div>
+                            <p id="m_responsable_receptor" class="text-[11px] font-bold text-slate-700 border-t border-slate-100 pt-1.5 mt-1">Sin registro</p>
                         </div>
                     </div>
 
                 </div>
                 <div class="px-6 py-4 bg-white border-t border-slate-200 flex justify-end gap-3 rounded-b-2xl">
                     <button onclick="closeDetailModal()" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50">Cerrar</button>
-                    <a href="#" id="m_btn_pdf" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Descargar PDF</a>
+                    <a href="#" id="m_btn_pdf" target="_blank" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Ver / Descargar PDF</a>
                 </div>
             </div>
     </div>
@@ -1826,7 +1835,7 @@
             });
         });
 
-        function openDetailModal(data, providerName, providerRut, pdfUrl) {
+        function openDetailModal(data, providerName, providerRut, pdfUrl, responsableNombre = 'Sin registro') {
             llevarModalAlFrente('detailModal');
             document.getElementById('m_correlativo').innerText = '#' + data.correlativo;
             document.getElementById('m_doc').innerText = data.tipo_documento + ' #' + data.numero_documento;
@@ -1886,6 +1895,8 @@
             const noFirmaRec = document.getElementById('m_no_firma_receptor');
             if(data.firma_receptor) { imgRec.src = data.firma_receptor; imgRec.classList.remove('hidden'); noFirmaRec.classList.add('hidden'); }
             else { imgRec.classList.add('hidden'); noFirmaRec.classList.remove('hidden'); }
+            const respRecEl = document.getElementById('m_responsable_receptor');
+            if (respRecEl) respRecEl.innerText = responsableNombre || 'Sin registro';
 
             document.getElementById('m_btn_pdf').href = pdfUrl;
             document.getElementById('detailModal').classList.remove('hidden');

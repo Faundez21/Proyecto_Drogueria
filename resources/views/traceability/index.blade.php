@@ -91,13 +91,13 @@
                     <select name="tipo_movimiento" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all cursor-pointer">
                         <option value="">Todos</option>
                         <option value="Recepción" {{ request('tipo_movimiento') == 'Recepción' ? 'selected' : '' }}>Recepción</option>
-                        <option value="Despacho" {{ request('tipo_movimiento') == 'Despacho' ? 'selected' : '' }}>Despacho Normal</option>
+                        <option value="Despacho" {{ request('tipo_movimiento') == 'Despacho' ? 'selected' : '' }}>Despacho Interno (Red Comunal)</option>
+                        <option value="Despacho externo" {{ request('tipo_movimiento') == 'Despacho externo' ? 'selected' : '' }}>Despacho Externo</option>
                         @if(auth()->user()->hasRole('Administrador') || auth()->user()->can('ver.despacho_controlado'))
                             <option value="Despacho Controlado" {{ request('tipo_movimiento') == 'Despacho Controlado' ? 'selected' : '' }}>Despacho Controlado</option>
                         @endif
                         <option value="Cambio de estado" {{ request('tipo_movimiento') == 'Cambio de estado' ? 'selected' : '' }}>Cambio de Estado (Cuarentena / Merma)</option>
                         <option value="Reubicación" {{ request('tipo_movimiento') == 'Reubicación' ? 'selected' : '' }}>Reubicación en Bodega</option>
-                        <option value="Despacho externo" {{ request('tipo_movimiento') == 'Despacho externo' ? 'selected' : '' }}>Despacho externo (desde establecimiento)</option>
                         <option value="Edición de recepción" {{ request('tipo_movimiento') == 'Edición de recepción' ? 'selected' : '' }}>Edición de recepción</option>
                     </select>
                 </div>
@@ -219,7 +219,7 @@
                                     @endif
                                 </td>
                                 <td class="pl-2 pr-3 lg:pl-3 lg:pr-5 py-3 text-center">
-                                    @if($mov->tipo_movimiento === 'Despacho externo')
+                                    @if(is_null($mov->inventory_id) && strtolower($mov->estado_lote ?? '') === 'establecimiento')
                                         {{-- sale del stock de un establecimiento: no hay lote de bodega que mostrar --}}
                                         <span class="text-[13px] text-slate-400 font-bold px-2" title="Salió del stock de un establecimiento: no hay lote de bodega">—</span>
                                     @else
@@ -446,6 +446,9 @@
                         } else if (mov.tipo === 'Despacho') {
                             badgeBg = 'bg-blue-50 text-blue-700 border-blue-200';
                             dotColor = 'bg-blue-500 ring-blue-50';
+                        } else if (mov.tipo === 'Despacho externo') {
+                            badgeBg = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                            dotColor = 'bg-indigo-500 ring-indigo-50';
                         } else if (mov.tipo === 'Despacho Controlado') {
                             badgeBg = 'bg-rose-50 text-rose-700 border-rose-200';
                             dotColor = 'bg-rose-500 ring-rose-50';

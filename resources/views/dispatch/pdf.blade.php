@@ -9,14 +9,14 @@
         
         /* cabecera institucional */
         .top-accent { height: 5px; background-color: #0284c7; width: 100%; margin-bottom: 12px; border-radius: 2px; }
-        .header-table { width: 100%; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 14px; border-collapse: collapse; }
-        .logo-container { width: 55%; vertical-align: middle; }
+        .header-table { width: 100%; border-bottom: 2px solid #0284c7; margin-bottom: 14px; border-collapse: collapse; }
+        .logo-container { width: 55%; vertical-align: middle; padding-bottom: 12px; }
         .logo-icon { width: 48px; height: 32px; vertical-align: middle; }
         .logo-title { font-size: 17px; font-weight: 800; color: #145FA5; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
         .logo-subtitle { font-size: 9px; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
         .logo-address { font-size: 8.5px; color: #64748b; margin: 1px 0 0 0; }
         
-        .doc-meta { width: 45%; text-align: right; vertical-align: middle; }
+        .doc-meta { width: 45%; text-align: right; vertical-align: middle; padding-bottom: 12px; }
         .doc-box { display: inline-block; border: 1.5px solid #0284c7; background-color: #f0f9ff; border-radius: 6px; padding: 8px 14px; text-align: center; }
         .doc-type-label { font-size: 9px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 3px 0; }
         .doc-correlativo { font-size: 14px; font-weight: 900; color: #0c4a6e; margin: 0 0 3px 0; font-family: 'Courier New', monospace; }
@@ -120,7 +120,7 @@
             </tr>
             <tr>
                 <th>Dirección Entrega</th>
-                <td>{{ $despacho->direccion_destino ?: 'Red Comunal de Salud - Talcahuano' }}</td>
+                <td>{{ $despacho->direccion_destino ?: (strtolower($despacho->clasificacion ?? '') === 'interno' ? 'Red Comunal de Salud - Talcahuano' : 'No especificada') }}</td>
                 <th>Condición Transporte</th>
                 <td>{{ $despacho->condiciones_transporte ?: 'Transporte Temperatura Ambiente Controlada' }}</td>
             </tr>
