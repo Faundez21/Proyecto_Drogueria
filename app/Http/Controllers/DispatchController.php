@@ -25,7 +25,7 @@ class DispatchController extends Controller
         $nextId = $lastDispatch ? $lastDispatch->id + 1 : 1;
         $correlativo = 'GD-' . date('Y') . '-' . str_pad((string) $nextId, 4, '0', STR_PAD_LEFT);
 
-        $dispatches = Dispatch::with('items')->orderBy('created_at', 'desc')->get();
+        $dispatches = Dispatch::with(['items', 'user'])->orderBy('created_at', 'desc')->get();
 
         $controlados = InventoryService::controlados();
 
@@ -98,7 +98,7 @@ class DispatchController extends Controller
     {
         $validated = $request->validate([
             'fecha_despacho' => 'required|date',
-            'clasificacion' => 'required|in:Interno,Externo',
+            'clasificacion' => 'required|in:Externo,Interno',
             'estado_liberacion' => 'required|string|max:255',
             'establecimiento_destino' => 'required|string|max:255',
             'tipo_externo_despacho' => 'nullable|string|max:255',
@@ -130,22 +130,23 @@ class DispatchController extends Controller
             : null;
         $estRegistrado = InventoryService::establecimientoRegistrado($validated['establecimiento_destino']);
 
-        // traspaso sin solicitud: exige motivo y puede emitirse sin firma de quien recibe (queda pendiente de recepcion)
-        $esTraspasoInterno = $validated['clasificacion'] === 'Externo' && ! $solicitudVinculada;
+        // despacho sin solicitud (interno a la red o externo): exige motivo y puede emitirse sin firma de quien recibe (queda pendiente de recepcion)
+        $esTraspasoInterno = ! $solicitudVinculada;
         $motivoTraspaso = trim((string) ($validated['motivo_traspaso'] ?? ''));
 
-        // despacho interno: sale del stock de un establecimiento de la red
-        $origenRegistrado = $validated['clasificacion'] === 'Interno'
+        // despacho externo: sale de la bodega central (inventario de la droguería) o del stock de un establecimiento de la red
+        $desdeBodega = $validated['clasificacion'] === 'Externo' && ($validated['establecimiento_origen'] ?? '') === 'Bodega Central';
+        $origenRegistrado = $validated['clasificacion'] === 'Externo' && ! $desdeBodega
             ? InventoryService::establecimientoRegistrado($validated['establecimiento_origen'] ?? null)
             : null;
 
-        if ($validated['clasificacion'] === 'Interno' && $solicitudVinculada) {
-            $errorDespacho = 'Una solicitud se atiende con un despacho externo desde la bodega, no con un despacho interno.';
-        } elseif ($validated['clasificacion'] === 'Interno' && ! $origenRegistrado) {
-            $errorDespacho = 'Seleccione el establecimiento desde donde sale el despacho interno.';
+        if ($validated['clasificacion'] === 'Externo' && $solicitudVinculada) {
+            $errorDespacho = 'Una solicitud se atiende con un despacho interno desde la bodega, no con un despacho externo.';
+        } elseif ($validated['clasificacion'] === 'Externo' && ! $origenRegistrado && ! $desdeBodega) {
+            $errorDespacho = 'Seleccione el establecimiento desde donde sale el despacho externo.';
         } elseif ($origenRegistrado && $estRegistrado && mb_strtolower($origenRegistrado['nombre']) === mb_strtolower($estRegistrado['nombre'])) {
             $errorDespacho = 'El establecimiento de origen y el de destino no pueden ser el mismo.';
-        } elseif ($validated['clasificacion'] === 'Externo' && ! $estRegistrado) {
+        } elseif ($validated['clasificacion'] === 'Interno' && ! $estRegistrado) {
             $errorDespacho = "El destino «{$validated['establecimiento_destino']}» no es un establecimiento de la red. Selecciónelo de la lista.";
         } elseif ($solicitudVinculada) {
             if (! in_array($solicitudVinculada->estado, ['Pendiente', 'Asignada', 'Parcial'], true)) {
@@ -158,7 +159,7 @@ class DispatchController extends Controller
         }
 
         if (! $errorDespacho && $esTraspasoInterno && $motivoTraspaso === '') {
-            $errorDespacho = 'Indique el motivo del traspaso sin solicitud.';
+            $errorDespacho = 'Indique el motivo del despacho sin solicitud.';
         }
         if (! $errorDespacho && empty($validated['firma_despacha'])) {
             $errorDespacho = 'Falta la firma de quien despacha (bodega).';
@@ -176,7 +177,7 @@ class DispatchController extends Controller
         }
 
         $destino = $estRegistrado['nombre'] ?? $validated['establecimiento_destino'];
-        if ($validated['clasificacion'] === 'Interno') {
+        if ($validated['clasificacion'] === 'Externo') {
             $destino = (! empty($validated['tipo_externo_despacho']) ? $validated['tipo_externo_despacho'] . ' - ' : '') . $validated['establecimiento_destino'];
         }
 
@@ -210,7 +211,7 @@ class DispatchController extends Controller
                 'correlativo' => $correlativo,
                 'fecha_despacho' => $validated['fecha_despacho'],
                 'clasificacion' => $validated['clasificacion'],
-                'establecimiento_origen' => $origenRegistrado['nombre'] ?? null,
+                'establecimiento_origen' => $desdeBodega ? 'Bodega Central' : ($origenRegistrado['nombre'] ?? null),
                 'estado_liberacion' => $validated['estado_liberacion'],
                 'establecimiento_destino' => $destino,
                 'direccion_destino' => $validated['direccion_destino'] ?? null,
@@ -231,7 +232,7 @@ class DispatchController extends Controller
                 $cantidadFila = (int) $validated['cantidades'][$index];
                 $productoId = InventoryService::productoId($nombreProducto);
 
-                // interno: se descuenta del establecimiento de origen por lote (fefo), la bodega central no se toca
+                // externo: se descuenta del establecimiento de origen por lote (fefo), la bodega central no se toca
                 if ($origenRegistrado) {
                     $lotesSalida = EstablishmentStockService::retirar(
                         $origenRegistrado['nombre'], $productoId, $nombreProducto, $cantidadFila,
@@ -255,7 +256,7 @@ class DispatchController extends Controller
                             'producto' => $nombreProducto,
                             'lote' => $salida['lote'],
                             'fecha_vencimiento' => $salida['fecha_vencimiento'],
-                            'tipo_movimiento' => 'Despacho interno',
+                            'tipo_movimiento' => 'Despacho externo',
                             'cantidad' => -$salida['cantidad'],
                             'fecha_hora' => now(),
                             'origen_destino' => mb_substr("Desde: {$origenRegistrado['nombre']} · Hacia: {$destino}", 0, 500),
@@ -316,7 +317,7 @@ class DispatchController extends Controller
                     ]);
 
                     // el establecimiento que recibe suma estas unidades a su stock
-                    if ($validated['clasificacion'] === 'Externo' && $estRegistrado) {
+                    if ($validated['clasificacion'] === 'Interno' && $estRegistrado) {
                         EstablishmentStockService::ingresar(
                             $estRegistrado['nombre'], $batch->product_id ?? $productoId, $nombreProducto, (int) $asignacion['cantidad'],
                             "Guía N° {$correlativo} desde la droguería", $dispatch->id,
@@ -437,7 +438,7 @@ class DispatchController extends Controller
 
     public function pdf($id)
     {
-        $despacho = Dispatch::with('items')->findOrFail($id);
+        $despacho = Dispatch::with(['items', 'user'])->findOrFail($id);
         $pdf = Pdf::loadView('dispatch.pdf', compact('despacho'));
 
         return $pdf->stream('Guia_Despacho_' . $despacho->correlativo . '.pdf');

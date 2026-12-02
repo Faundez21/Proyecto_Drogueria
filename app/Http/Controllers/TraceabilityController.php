@@ -141,7 +141,7 @@ class TraceabilityController extends Controller
         $totalMovimientos = count($movements);
         // unidades que realmente entraron o salieron (los cambios de estado y reubicaciones no mueven unidades)
         $totalUnidadesMovidas = collect($movements)
-            ->whereIn('tipo_movimiento', ['Recepción', 'Despacho', 'Despacho Controlado', 'Despacho interno', 'Edición de recepción'])
+            ->whereIn('tipo_movimiento', ['Recepción', 'Despacho', 'Despacho Controlado', 'Despacho externo', 'Edición de recepción'])
             ->sum(fn ($m) => abs((int) $m->cantidad));
         $totalRecepciones = collect($movements)->where('tipo_movimiento', 'Recepción')->count();
         $totalDespachos = collect($movements)->whereIn('tipo_movimiento', ['Despacho', 'Despacho Controlado'])->count();

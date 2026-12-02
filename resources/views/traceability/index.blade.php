@@ -97,7 +97,7 @@
                         @endif
                         <option value="Cambio de estado" {{ request('tipo_movimiento') == 'Cambio de estado' ? 'selected' : '' }}>Cambio de Estado (Cuarentena / Merma)</option>
                         <option value="Reubicación" {{ request('tipo_movimiento') == 'Reubicación' ? 'selected' : '' }}>Reubicación en Bodega</option>
-                        <option value="Despacho interno" {{ request('tipo_movimiento') == 'Despacho interno' ? 'selected' : '' }}>Despacho interno (desde establecimiento)</option>
+                        <option value="Despacho externo" {{ request('tipo_movimiento') == 'Despacho externo' ? 'selected' : '' }}>Despacho externo (desde establecimiento)</option>
                         <option value="Edición de recepción" {{ request('tipo_movimiento') == 'Edición de recepción' ? 'selected' : '' }}>Edición de recepción</option>
                     </select>
                 </div>
@@ -156,7 +156,7 @@
                                     $badgeBg = 'bg-blue-50'; $badgeText = 'text-blue-700'; $badgeBorder = 'border-blue-200';
                                 } elseif($mov->tipo_movimiento == 'Despacho Controlado') {
                                     $badgeBg = 'bg-rose-50'; $badgeText = 'text-rose-700'; $badgeBorder = 'border-rose-200';
-                                } elseif($mov->tipo_movimiento == 'Despacho interno') {
+                                } elseif($mov->tipo_movimiento == 'Despacho externo') {
                                     $badgeBg = 'bg-indigo-50'; $badgeText = 'text-indigo-700'; $badgeBorder = 'border-indigo-200';
                                 } elseif($mov->tipo_movimiento == 'Edición de recepción') {
                                     $badgeBg = 'bg-violet-50'; $badgeText = 'text-violet-700'; $badgeBorder = 'border-violet-200';
@@ -219,7 +219,7 @@
                                     @endif
                                 </td>
                                 <td class="pl-2 pr-3 lg:pl-3 lg:pr-5 py-3 text-center">
-                                    @if($mov->tipo_movimiento === 'Despacho interno')
+                                    @if($mov->tipo_movimiento === 'Despacho externo')
                                         {{-- sale del stock de un establecimiento: no hay lote de bodega que mostrar --}}
                                         <span class="text-[13px] text-slate-400 font-bold px-2" title="Salió del stock de un establecimiento: no hay lote de bodega">—</span>
                                     @else

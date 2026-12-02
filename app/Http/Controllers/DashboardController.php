@@ -411,7 +411,7 @@ class DashboardController extends Controller
 
         foreach ($lastDispatches as $disp) {
             $recentMovements->push((object) [
-                'tipo_movimiento' => $disp->establecimiento_origen ? 'Despacho interno' : 'Despacho',
+                'tipo_movimiento' => $disp->establecimiento_origen ? 'Despacho externo' : 'Despacho',
                 'producto' => $disp->producto ?? 'S/N',
                 'lote' => $disp->lote ?? 'S/L',
                 'cantidad' => $disp->cantidad,

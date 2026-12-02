@@ -188,7 +188,7 @@
                                 class="text-rose-500">*</span></label>
                         <select name="clasificacion" id="clasificacion_select" onchange="toggleClasificacion()" required
                             class="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 block py-2 px-3 text-[13px] shadow-sm transition-all cursor-pointer outline-none">
-                            <option value="Externo" selected>Externo (Nivel Comunal / CESFAM)</option>
+                            <option value="Interno" selected>Interno (Nivel Comunal / CESFAM)</option>
                         </select>
                         <p class="text-[11px] text-slate-500 mt-1">Los fármacos controlados solo se despachan a un CESFAM de la red, a partir de su solicitud.</p>
                     </div>
@@ -212,7 +212,7 @@
 
                     <!-- div dinamico para destino interno -->
                     <div id="div_interno" class="md:col-span-2 hidden">
-                        <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Establecimiento Destino (Externo)
+                        <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Establecimiento Destino (Interno)
                             <span class="text-rose-500">*</span></label>
                         <select id="establecimiento_interno" onchange="actualizarDireccionInterna()"
                             class="w-full bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 block py-2 px-3 text-[13px] shadow-sm transition-all cursor-pointer outline-none">
@@ -528,6 +528,7 @@
                             <th class="px-6 py-4">Fecha Emisión</th>
                             <th class="px-6 py-4">Clasificación</th>
                             <th class="px-6 py-4">Destino</th>
+                            <th class="px-6 py-4">Responsable</th>
                             <th class="px-6 py-4 text-center">Estado</th>
                             <th class="px-6 py-4 text-center">Documento</th>
                         </tr>
@@ -556,16 +557,19 @@
                                     {{ \Carbon\Carbon::parse($despacho->fecha_despacho)->format('d-m-Y') }}
                                 </td>
                                 <td class="px-6 py-4 font-bold text-slate-600">
-                                    @if (strtolower($despacho->clasificacion) == 'externo')
+                                    @if (strtolower($despacho->clasificacion) == 'interno')
                                         <span
-                                            class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded text-[10px] uppercase">Externo</span>
+                                            class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded text-[10px] uppercase">Interno</span>
                                     @else
                                         <span
-                                            class="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-1 rounded text-[10px] uppercase">{{ $despacho->clasificacion ?? 'Interno' }}</span>
+                                            class="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-1 rounded text-[10px] uppercase">{{ $despacho->clasificacion ?? 'Externo' }}</span>
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 font-bold text-slate-800">
                                     {{ $despacho->establecimiento_destino }}
+                                </td>
+                                <td class="px-6 py-4 font-semibold text-slate-700">
+                                    {{ $despacho->user ? trim($despacho->user->name . ' ' . ($despacho->user->last_name ?? '')) : 'Sin registro' }}
                                 </td>
                                 <td class="px-6 py-4 text-center">
                                     @if (strtolower($despacho->estado_liberacion) === 'liberada')
@@ -590,7 +594,7 @@
                                 </td>
                             </tr>
                             <tr id="items-{{ $dKey }}" class="hidden bg-slate-100/50 shadow-inner">
-                                <td colspan="7" class="p-0 border-b border-slate-300">
+                                <td colspan="8" class="p-0 border-b border-slate-300">
                                     <div class="py-4 pr-6 pl-14">
 
                                         @if ($despacho->series_recetas)
@@ -674,7 +678,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-6 py-12 text-center text-slate-400 font-medium">No hay guías
+                                <td colspan="8" class="px-6 py-12 text-center text-slate-400 font-medium">No hay guías
                                     de despacho emitidas en la plataforma.</td>
                             </tr>
                         @endforelse
@@ -953,12 +957,25 @@
                     @endif
                 @endforeach
 
+                <!-- aviso cuando hay solicitudes pero ninguna coincide con los filtros -->
+                <div id="solicitudesControladoFiltroVacio" class="text-center py-12 text-slate-400" style="display: none;">
+                    <p id="solicitudesControladoVacioTitulo" class="text-sm font-medium">No hay solicitudes con estupefacientes por despachar.</p>
+                    <p id="solicitudesControladoVacioTexto" class="text-[12px] mt-1">Todas están atendidas. Cambie el filtro de estado para ver las ya despachadas.</p>
+                </div>
+
                 @if (!$haySolicitudesControladas)
                     <div class="text-center py-12 text-slate-400">
                         <p class="text-sm font-medium">No hay solicitudes con estupefacientes registradas.</p>
                         <p class="text-[12px] mt-1">Solo las solicitudes de establecimientos CESFAM pueden contener estupefacientes.</p>
                     </div>
                 @endif
+            </div>
+
+            <div class="px-6 py-4 bg-white border-t border-slate-200 flex justify-end shrink-0">
+                <button type="button" onclick="closeSolicitudesControlado()"
+                    class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-xl transition-colors text-[13px] font-bold shadow-sm cursor-pointer">
+                    Cerrar Solicitudes
+                </button>
             </div>
         </div>
     </div>
@@ -989,6 +1006,7 @@
         function filtrarSolicitudesControladoModal() {
             const texto = (document.getElementById('filtroControladoTexto')?.value || '').trim().toLowerCase();
             const estado = (document.getElementById('filtroControladoEstado')?.value || '').toLowerCase();
+            let visibles = 0;
 
             document.querySelectorAll('.card-solicitud-controlado').forEach(card => {
                 const rowSearch = (card.dataset.search || '').toLowerCase();
@@ -1003,7 +1021,22 @@
                 }
 
                 card.style.display = (matchTexto && matchEstado) ? '' : 'none';
+                if (matchTexto && matchEstado) visibles++;
             });
+
+            // aviso de lista vacia: solo si hay solicitudes cargadas pero los filtros las ocultan todas
+            const aviso = document.getElementById('solicitudesControladoFiltroVacio');
+            if (aviso) {
+                const hayCards = document.querySelectorAll('.card-solicitud-controlado').length > 0;
+                aviso.style.display = (hayCards && visibles === 0) ? '' : 'none';
+                const soloActivas = estado === 'activas' && !texto;
+                document.getElementById('solicitudesControladoVacioTitulo').textContent = soloActivas
+                    ? 'No hay solicitudes con estupefacientes por despachar.'
+                    : 'No hay solicitudes que coincidan con la búsqueda.';
+                document.getElementById('solicitudesControladoVacioTexto').textContent = soloActivas
+                    ? 'Todas están atendidas. Cambie el filtro de estado para ver las ya despachadas.'
+                    : 'Pruebe con otro texto o cambie el filtro de estado.';
+            }
         }
 
         async function asignarSolicitudControladoUsuario(solicitudId, userId, selectElem) {
@@ -1122,7 +1155,7 @@
 
             // clasificacion interna + establecimiento (matching insensible a mayusculas)
             const clasificacion = document.getElementById('clasificacion_select');
-            clasificacion.value = 'Externo';
+            clasificacion.value = 'Interno';
             toggleClasificacion();
 
             const selectEst = document.getElementById('establecimiento_interno');
@@ -1289,7 +1322,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            // los controlados siempre son despacho externo a un cesfam
+            // los controlados siempre son despacho interno a un cesfam
             if (typeof toggleClasificacion === 'function') toggleClasificacion();
 
             const padDespachaElem = document.getElementById('pad_despacha');
@@ -1439,9 +1472,9 @@
                         return;
                     }
 
-                    const clasif = document.getElementById('clasificacion_select')?.value || 'Externo';
+                    const clasif = document.getElementById('clasificacion_select')?.value || 'Interno';
                     let destinatario = '';
-                    if (clasif === 'Interno') {
+                    if (clasif === 'Externo') {
                         const ext = (document.getElementById('establecimiento_externo')?.value || '').trim();
                         const tipoExt = (document.getElementById('tipo_externo')?.value || '').trim();
                         destinatario = (tipoExt ? tipoExt + ' - ' : '') + (ext || 'Destino Externo');
@@ -1582,7 +1615,7 @@
             const inpExtDest = document.getElementById('establecimiento_externo');
             const inpDir = document.getElementById('direccion_destino');
 
-            if (val === 'Externo') {
+            if (val === 'Interno') {
                 divInt.classList.remove('hidden');
                 divExt?.classList.add('hidden');
 
@@ -1600,7 +1633,7 @@
                 inpDir.placeholder = "Se autocompletará al seleccionar destino...";
 
                 actualizarDireccionInterna();
-            } else if (val === 'Interno' && divExt) {
+            } else if (val === 'Externo' && divExt) {
                 divInt.classList.add('hidden');
                 divExt.classList.remove('hidden');
 
@@ -1621,7 +1654,7 @@
         }
 
         function actualizarDireccionInterna() {
-            if (document.getElementById('clasificacion_select').value !== 'Externo') return;
+            if (document.getElementById('clasificacion_select').value !== 'Interno') return;
 
             const select = document.getElementById('establecimiento_interno');
             const input = document.getElementById('direccion_destino');
@@ -1673,7 +1706,7 @@
                 let fechaText = fila.children[2].textContent.trim();
                 let clasificacionText = fila.children[3].textContent.toLowerCase();
                 let destinoText = fila.children[4].textContent.toLowerCase();
-                let estadoText = fila.children[5].textContent.toLowerCase();
+                let estadoText = fila.children[6].textContent.toLowerCase();
 
                 let coincideCorrelativo = correlativoText.includes(inputCorrelativo);
                 let coincideFecha = fechaFormateada === "" || fechaText.includes(fechaFormateada);
@@ -1782,7 +1815,7 @@
             if (!celda) return;
             let valor = tr.dataset.consumoSolicitud;
             if (valor === undefined || valor === '') {
-                const haciaLaRed = document.getElementById('clasificacion_select')?.value === 'Externo';
+                const haciaLaRed = document.getElementById('clasificacion_select')?.value === 'Interno';
                 const est = haciaLaRed ? (document.getElementById('establecimiento_interno')?.value || '') : '';
                 const sel = tr.querySelector('select[name="productos[]"]');
                 const opt = sel ? sel.options[sel.selectedIndex] : null;

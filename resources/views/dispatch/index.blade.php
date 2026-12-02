@@ -249,8 +249,8 @@
                         <select name="clasificacion" id="clasificacion_select" onchange="toggleClasificacion()" required
                             class="w-full max-w-full truncate bg-slate-50 border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all cursor-pointer outline-none">
                             <option value="" disabled selected>Seleccione la clasificación...</option>
-                            <option value="Externo">Externo (Nivel Comunal / CESFAM)</option>
-                            <option value="Interno">Interno (Préstamos, Donaciones, Devoluciones, etc.)</option>
+                            <option value="Interno">Interno (Nivel Comunal / CESFAM)</option>
+                            <option value="Externo">Externo (Préstamos, Donaciones, Devoluciones, etc.)</option>
                         </select>
                     </div>
 
@@ -273,7 +273,7 @@
 
                     <!-- div dinamico para destino interno -->
                     <div id="div_interno" class="md:col-span-2 hidden min-w-0">
-                        <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Establecimiento Destino (Externo)
+                        <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Establecimiento Destino (Interno)
                             <span class="text-rose-500">*</span></label>
                         <select id="establecimiento_interno" onchange="actualizarDireccionInterna()"
                             class="w-full max-w-full truncate bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all cursor-pointer outline-none">
@@ -306,13 +306,14 @@
                             <label for="establecimiento_origen" class="block text-[12px] font-bold text-slate-700 mb-1.5">Sale del stock de <span class="text-rose-500">*</span></label>
                             <select id="establecimiento_origen" onchange="aplicarOrigenProductos(); excluirOrigenDeDestinos()" class="w-full max-w-full truncate bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all cursor-pointer outline-none">
                                 <option value="" disabled selected>Seleccione el establecimiento de origen...</option>
+                                <option value="Bodega Central">Bodega Central (inventario de la droguería)</option>
                                 @foreach (\App\Services\InventoryService::establecimientos() as $estOrigen)
                                     @php $conStock = count($stockEstablecimientos[$estOrigen['nombre']] ?? []); @endphp
                                     <option value="{{ $estOrigen['nombre'] }}">{{ $estOrigen['nombre'] }}{{ $conStock ? " ({$conStock} productos con stock)" : ' (sin stock registrado)' }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Tipo y Destino Interno <span
+                        <label class="block text-[12px] font-bold text-slate-700 mb-1.5">Tipo y Destino Externo <span
                                 class="text-rose-500">*</span></label>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <select id="tipo_externo"
@@ -325,7 +326,7 @@
                                 <option value="Merma">Merma / Destrucción</option>
                                 <option value="Otro">Otro</option>
                             </select>
-                            <input type="text" id="establecimiento_externo" list="destinos_red"
+                            <input type="text" id="establecimiento_externo" autocomplete="off"
                                 oninput="autocompletarDireccionDestino()" onchange="autocompletarDireccionDestino()"
                                 placeholder="Nombre institución/destino..."
                                 class="w-full sm:w-3/5 bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all outline-none">
@@ -353,10 +354,10 @@
                             class="w-full bg-white border border-slate-300 text-slate-900 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 block py-2 px-3 text-[13px] shadow-sm transition-all outline-none">
                     </div>
 
-                    <!-- traspaso sin solicitud: despacho externo a la red sin solicitud previa -->
+                    <!-- traspaso sin solicitud: despacho interno a la red sin solicitud previa -->
                     <div id="div_motivo_traspaso" class="md:col-span-2 lg:col-span-4 hidden">
                         <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
-                            <label for="motivo_traspaso" class="block text-[12px] font-bold text-amber-900 mb-1">Motivo del traspaso sin solicitud <span class="text-rose-500">*</span></label>
+                            <label for="motivo_traspaso" class="block text-[12px] font-bold text-amber-900 mb-1">Motivo del despacho sin solicitud <span class="text-rose-500">*</span></label>
                             <p class="text-[11.5px] text-amber-800 mb-2">Este despacho no viene de una solicitud. Indique el motivo. Si quien recibe no está presente, puede firmar después desde la bandeja de despachos y la guía quedará como «Pendiente de recepción».</p>
                             <input type="text" name="motivo_traspaso" id="motivo_traspaso" maxlength="500"
                                 placeholder="Ej: Reposición urgente por quiebre de stock."
@@ -459,7 +460,7 @@
                         <button type="button" onclick="signatureRecibe.clear()"
                             class="mt-2 text-[11px] font-bold text-slate-400 hover:text-rose-500 transition-colors">Limpiar
                             Firma de Recepción</button>
-                        <p id="nota_firma_recibe_traspaso" class="hidden mt-1 text-[11px] text-amber-700 font-semibold text-center">Opcional en un traspaso sin solicitud: si no firma ahora, la guía queda «Pendiente de recepción».</p>
+                        <p id="nota_firma_recibe_traspaso" class="hidden mt-1 text-[11px] text-amber-700 font-semibold text-center">Opcional en un despacho sin solicitud: si no firma ahora, la guía queda «Pendiente de recepción».</p>
                     </div>
                 </div>
             </div>
@@ -954,6 +955,17 @@
                 </table>
             </div>
 
+            <!-- aviso cuando hay solicitudes pero ninguna coincide con los filtros (fuera de la tabla para que quede centrado aunque la tabla se deslice) -->
+            <div id="solicitudesFiltroVacio" class="px-6 py-8 bg-white text-center" style="display: none;">
+                <div class="flex flex-col items-center justify-center text-slate-400" style="max-width: 26rem; margin: 0 auto;">
+                    <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 border border-slate-200 shadow-sm">
+                        <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h6l4 4v12a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <p id="solicitudesFiltroVacioTitulo" class="text-[15px] font-bold text-slate-600">No hay solicitudes por despachar</p>
+                    <p id="solicitudesFiltroVacioTexto" class="text-[13px] text-slate-500 mt-1">Todas las solicitudes están atendidas. Cambie el filtro de estado para ver las ya despachadas.</p>
+                </div>
+            </div>
+
             <div class="px-6 py-4 bg-white border-t border-slate-200 flex justify-end">
                 <button type="button" onclick="closeSolicitudes()"
                     class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-xl transition-colors text-[13px] font-bold shadow-sm cursor-pointer">
@@ -1084,6 +1096,7 @@
                             <th class="px-6 py-4">Fecha Emisión</th>
                             <th class="px-6 py-4">Clasificación</th>
                             <th class="px-6 py-4">Destino</th>
+                            <th class="px-6 py-4">Responsable</th>
                             <th class="px-6 py-4 text-center">Estado</th>
                             <th class="px-6 py-4 text-center">Documento</th>
                         </tr>
@@ -1114,16 +1127,16 @@
                                 </td>
                                 <td class="px-6 py-4 font-bold text-slate-600">
                                     <!-- badge de clasificacion -->
-                                    @if (strtolower($despacho->clasificacion) == 'externo')
+                                    @if (strtolower($despacho->clasificacion) == 'interno')
                                         <span
-                                            class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded text-[10px] uppercase">Externo</span>
+                                            class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded text-[10px] uppercase">Interno</span>
                                         @if ($despacho->esTraspasoInterno())
                                             <span
                                                 class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-1 rounded text-[10px] uppercase">Traspaso</span>
                                         @endif
                                     @else
                                         <span
-                                            class="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-1 rounded text-[10px] uppercase">{{ $despacho->clasificacion ?? 'Interno' }}</span>
+                                            class="bg-purple-50 text-purple-700 border border-purple-200 px-2 py-1 rounded text-[10px] uppercase">{{ $despacho->clasificacion ?? 'Externo' }}</span>
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 font-bold text-slate-800">
@@ -1137,6 +1150,9 @@
                                     @if ($despacho->pendienteRecepcion())
                                         <span class="inline-block mt-1 bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase">Pendiente de recepción</span>
                                     @endif
+                                </td>
+                                <td class="px-6 py-4 font-semibold text-slate-700">
+                                    {{ $despacho->user ? trim($despacho->user->name . ' ' . ($despacho->user->last_name ?? '')) : 'Sin registro' }}
                                 </td>
                                 <td class="px-6 py-4 text-center">
                                     @if (strtolower($despacho->estado_liberacion) === 'liberada')
@@ -1169,7 +1185,7 @@
                             </tr>
                             <!-- detalle de articulos y firmas oculto -->
                             <tr id="items-{{ $dKey }}" class="hidden bg-slate-100/50 shadow-inner">
-                                <td colspan="7" class="p-0 border-b border-slate-300">
+                                <td colspan="8" class="p-0 border-b border-slate-300">
                                     <div class="py-4 pr-6 pl-14">
 
                                         <!-- tabla de productos rebajados -->
@@ -1252,7 +1268,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-6 py-12 text-center text-slate-400 font-medium">No hay guías
+                                <td colspan="8" class="px-6 py-12 text-center text-slate-400 font-medium">No hay guías
                                     de despacho emitidas en la plataforma.</td>
                             </tr>
                         @endforelse
@@ -1412,7 +1428,7 @@
                                 <span class="das-swal-badge-ok px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">DESPACHO CONFORME</span>
                             </div>
                             <p class="das-swal-meta"><strong>Destino:</strong> ${esc(dispData.destino)}${dispData.origen ? ' (sale del stock de ' + esc(dispData.origen) + ')' : ''}</p>
-                            <p class="das-swal-meta"><strong>Clasificación:</strong> ${dispData.clasificacion}${dispData.es_traspaso ? ' (traspaso sin solicitud)' : ''}</p>
+                            <p class="das-swal-meta"><strong>Clasificación:</strong> ${dispData.clasificacion}${dispData.es_traspaso ? ' (sin solicitud)' : ''}</p>
                             ${dispData.pendiente_recepcion ? '<p class="das-swal-meta font-semibold text-amber-700">Pendiente de recepción: quien recibe debe firmar desde la bandeja de despachos.</p>' : ''}
                             <p class="das-swal-meta"><strong>Fecha de Emisión:</strong> ${dispData.fecha}</p>
                             <p class="das-swal-meta"><strong>Total Unidades Despachadas:</strong> ${Number(dispData.total_unidades || 0).toLocaleString('es-CL')} uds. (${dispData.total_items} producto${dispData.total_items === 1 ? '' : 's'})</p>
@@ -1548,13 +1564,13 @@
                         }
                     }
 
-                    const clasif = document.getElementById('clasificacion_select')?.value || 'Externo';
+                    const clasif = document.getElementById('clasificacion_select')?.value || 'Interno';
                     let destinatario = '';
-                    if (clasif === 'Interno') {
+                    if (clasif === 'Externo') {
                         const ext = (document.getElementById('establecimiento_externo')?.value || '').trim();
                         const tipoExt = (document.getElementById('tipo_externo')?.value || '').trim();
                         const origen = (document.getElementById('establecimiento_origen')?.value || '').trim();
-                        destinatario = (tipoExt ? tipoExt + ' - ' : '') + (ext || 'Destino Interno') + (origen ? ' (sale del stock de ' + origen + ')' : '');
+                        destinatario = (tipoExt ? tipoExt + ' - ' : '') + (ext || 'Destino Externo') + (origen ? ' (sale del stock de ' + origen + ')' : '');
                     } else {
                         const selInt = document.getElementById('establecimiento_interno');
                         destinatario = selInt && selInt.selectedIndex >= 0 && selInt.value
@@ -1587,7 +1603,7 @@
 
                     Swal.fire({
                         title: '¿Confirmar Emisión de Despacho?',
-                        html: `Se emitirá la guía de despacho para <strong>${destinatario}</strong> con <strong>${itemsCount}</strong> producto(s)${textoUnidades}.<br><span class="text-[12px] text-slate-500 mt-1 block">${clasif === 'Interno' ? 'Se descontará del stock del establecimiento de origen; la bodega central no cambia.' : 'El stock de los lotes asignados se rebajará según orden FEFO.'}</span>${esModoTraspasoInterno() ? `<span class="text-[12px] text-amber-700 font-semibold mt-2 block">Traspaso sin solicitud${(!signatureRecibe || signatureRecibe.isEmpty()) ? ': quedará «Pendiente de recepción» hasta que firme quien recibe.' : '.'}</span>` : ''}`,
+                        html: `Se emitirá la guía de despacho para <strong>${destinatario}</strong> con <strong>${itemsCount}</strong> producto(s)${textoUnidades}.<br><span class="text-[12px] text-slate-500 mt-1 block">${clasif === 'Externo' && document.getElementById('establecimiento_origen')?.value !== 'Bodega Central' ? 'Se descontará del stock del establecimiento de origen; la bodega central no cambia.' : 'El stock de los lotes asignados se rebajará según orden FEFO.'}</span>${esModoTraspasoInterno() ? `<span class="text-[12px] text-amber-700 font-semibold mt-2 block">Despacho sin solicitud${(!signatureRecibe || signatureRecibe.isEmpty()) ? ': quedará «Pendiente de recepción» hasta que firme quien recibe.' : '.'}</span>` : ''}`,
                         icon: 'question',
                         showCancelButton: true,
                         confirmButtonColor: '#0f766e',
@@ -1700,7 +1716,7 @@
             const inpDir = document.getElementById('direccion_destino');
             const selOrigen = document.getElementById('establecimiento_origen');
 
-            if (val === 'Externo') {
+            if (val === 'Interno') {
                 divInt.classList.remove('hidden');
                 divExt.classList.add('hidden');
 
@@ -1722,8 +1738,8 @@
                 avisarDestinoIgualOrigen();
 
                 actualizarDireccionInterna();
-            } else if (val === 'Interno') {
-                // un despacho interno no atiende solicitudes
+            } else if (val === 'Externo') {
+                // un despacho externo no atiende solicitudes
                 if (document.getElementById('establishment_request_id')?.value) desvincularSolicitudActiva();
                 divInt.classList.add('hidden');
                 divExt.classList.remove('hidden');
@@ -1743,17 +1759,17 @@
                 inpDir.classList.add('bg-white');
                 inpDir.value = '';
                 inpDir.dataset.auto = '';
-                inpDir.placeholder = 'Se completa al elegir un establecimiento de la red, o ingrésela manualmente...';
+                inpDir.placeholder = 'Escriba la dirección del destino...';
                 excluirOrigenDeDestinos();
                 autocompletarDireccionDestino();
             }
 
             actualizarModoTraspaso();
-            // el interno ofrece productos del establecimiento de origen, el externo los de bodega
+            // el externo ofrece productos del establecimiento de origen, el interno los de bodega
             if (val !== modoProductosActual) aplicarOrigenProductos();
         }
 
-        // stock real de cada establecimiento, para el despacho interno
+        // stock real de cada establecimiento, para el despacho externo
         const STOCK_ESTABLECIMIENTOS = @json($stockEstablecimientos ?? []);
         let modoProductosActual = '';
         let opcionesBodega = null;
@@ -1763,7 +1779,8 @@
             const plantilla = document.getElementById('rowTemplate').content.querySelector('select[name="productos[]"]');
             if (!opcionesBodega) opcionesBodega = Array.from(plantilla.options).map(o => o.cloneNode(true));
 
-            if (modo === 'Interno') {
+            // externo desde un establecimiento: se ofrecen sus productos; desde la bodega central, los de bodega
+            if (modo === 'Externo' && document.getElementById('establecimiento_origen').value !== 'Bodega Central') {
                 const origen = document.getElementById('establecimiento_origen').value;
                 const items = origen ? (STOCK_ESTABLECIMIENTOS[origen] || []) : [];
                 const vacia = document.createElement('option');
@@ -1802,9 +1819,9 @@
             addRow();
         }
 
-        // despacho interno: si el destino es un establecimiento de la red se rellena su direccion; si es otro, se escribe a mano
+        // despacho externo: si el destino es un establecimiento de la red se rellena su direccion; si es otro, se escribe a mano
         function autocompletarDireccionDestino() {
-            if (document.getElementById('clasificacion_select').value !== 'Interno') return;
+            if (document.getElementById('clasificacion_select').value !== 'Externo') return;
             const destino = (document.getElementById('establecimiento_externo').value || '').trim().toLowerCase();
             const inpDir = document.getElementById('direccion_destino');
             const opcion = Array.from(document.querySelectorAll('#destinos_red option'))
@@ -1832,7 +1849,7 @@
         }
 
         function destinoIgualOrigen() {
-            if (document.getElementById('clasificacion_select')?.value !== 'Interno') return false;
+            if (document.getElementById('clasificacion_select')?.value !== 'Externo') return false;
             const origen = (document.getElementById('establecimiento_origen')?.value || '').trim().toLowerCase();
             const destino = (document.getElementById('establecimiento_externo')?.value || '').trim().toLowerCase();
             return origen !== '' && origen === destino;
@@ -1847,7 +1864,7 @@
 
         // funcion para buscar la direccion del cesfam elegido y rellenar el input readonly
         function actualizarDireccionInterna() {
-            if (document.getElementById('clasificacion_select').value !== 'Externo') return;
+            if (document.getElementById('clasificacion_select').value !== 'Interno') return;
 
             const select = document.getElementById('establecimiento_interno');
             const input = document.getElementById('direccion_destino');
@@ -1902,7 +1919,7 @@
                 let fechaText = fila.children[2].textContent.trim();
                 let clasificacionText = fila.children[3].textContent.toLowerCase();
                 let destinoText = fila.children[4].textContent.toLowerCase();
-                let estadoText = fila.children[5].textContent.toLowerCase();
+                let estadoText = fila.children[6].textContent.toLowerCase();
 
                 let coincideCorrelativo = correlativoText.includes(inputCorrelativo);
                 let coincideFecha = fechaFormateada === "" || fechaText.includes(fechaFormateada);
@@ -2013,7 +2030,7 @@
             if (!celda) return;
             let valor = tr.dataset.consumoSolicitud;
             if (valor === undefined || valor === '') {
-                const haciaLaRed = document.getElementById('clasificacion_select')?.value === 'Externo';
+                const haciaLaRed = document.getElementById('clasificacion_select')?.value === 'Interno';
                 const est = haciaLaRed ? (document.getElementById('establecimiento_interno')?.value || '') : '';
                 const sel = tr.querySelector('select[name="productos[]"]');
                 const opt = sel ? sel.options[sel.selectedIndex] : null;
@@ -2420,6 +2437,7 @@
             const tipo = (document.getElementById('filtroSolicitudTipo')?.value || '').toLowerCase();
             const estado = (document.getElementById('filtroSolicitudEstado')?.value || '').toLowerCase();
             const asignacion = (document.getElementById('filtroSolicitudAsignacion')?.value || '').toLowerCase();
+            let visibles = 0;
 
             document.querySelectorAll('.fila-solicitud-modal').forEach(fila => {
                 const rowSearch = (fila.dataset.search || '').toLowerCase();
@@ -2450,11 +2468,26 @@
 
                 if (matchTexto && matchTipo && matchEstado && matchAsignacion) {
                     fila.style.display = '';
+                    visibles++;
                 } else {
                     fila.style.display = 'none';
                     if (detailRow) detailRow.classList.add('hidden');
                 }
             });
+
+            // aviso de lista vacia: solo si hay solicitudes cargadas pero los filtros las ocultan todas
+            const aviso = document.getElementById('solicitudesFiltroVacio');
+            if (aviso) {
+                const hayFilas = document.querySelectorAll('.fila-solicitud-modal').length > 0;
+                aviso.style.display = (hayFilas && visibles === 0) ? '' : 'none';
+                const soloActivas = estado === 'activas' && !texto && !tipo && !asignacion;
+                document.getElementById('solicitudesFiltroVacioTitulo').textContent = soloActivas
+                    ? 'No hay solicitudes por despachar'
+                    : 'No hay solicitudes que coincidan con la búsqueda';
+                document.getElementById('solicitudesFiltroVacioTexto').textContent = soloActivas
+                    ? 'Todas las solicitudes están atendidas. Cambie el filtro de estado para ver las ya despachadas.'
+                    : 'Pruebe con otro texto o cambie los filtros de tipo, estado o asignación.';
+            }
         }
 
         async function asignarSolicitudUsuario(solicitudId, userId, selectElem) {
@@ -2567,11 +2600,12 @@
             actualizarModoTraspaso();
         }
 
-        // traspaso sin solicitud: despacho externo a la red sin solicitud vinculada
+        // traspaso sin solicitud: despacho interno a la red sin solicitud vinculada
         function esModoTraspasoInterno() {
             const clasif = document.getElementById('clasificacion_select')?.value;
             const solicitudId = document.getElementById('establishment_request_id')?.value;
-            return clasif === 'Externo' && !solicitudId;
+            // aplica a los dos tipos: interno sin solicitud y externo (que nunca tiene solicitud)
+            return (clasif === 'Interno' || clasif === 'Externo') && !solicitudId;
         }
 
         function actualizarModoTraspaso() {
@@ -2689,7 +2723,7 @@
 
             // seleccionar clasificacion interna
             const clasificacion = document.getElementById('clasificacion_select');
-            clasificacion.value = 'Externo';
+            clasificacion.value = 'Interno';
             toggleClasificacion();
 
             // seleccionar establecimiento
@@ -2712,7 +2746,7 @@
                 selectEstablecimiento.value = opcionEstablecimiento.value;
                 actualizarDireccionInterna();
             } else if (solicitud.establecimiento) {
-                // una solicitud solo se atiende con despacho externo a un establecimiento de la red
+                // una solicitud solo se atiende con despacho interno a un establecimiento de la red
                 desvincularSolicitudActiva();
                 Swal.fire({
                     icon: 'warning',

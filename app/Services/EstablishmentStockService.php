@@ -159,7 +159,7 @@ class EstablishmentStockService
         $stock->decrement('cantidad', $cantidad);
         $stock->refresh();
         foreach ($asignaciones as $a) {
-            self::registrar($stock, 'Despacho interno', -$a['cantidad'], $referencia, ['dispatch_id' => $dispatchId, 'lote' => $a['lote'], 'fecha_vencimiento' => $a['fecha_vencimiento']]);
+            self::registrar($stock, 'Despacho externo', -$a['cantidad'], $referencia, ['dispatch_id' => $dispatchId, 'lote' => $a['lote'], 'fecha_vencimiento' => $a['fecha_vencimiento']]);
         }
 
         return $asignaciones;
@@ -225,7 +225,7 @@ class EstablishmentStockService
         return $resultado;
     }
 
-    // saldos con stock por establecimiento, para el formulario de despacho interno.
+    // saldos con stock por establecimiento, para el formulario de despacho externo.
     // cantidad = unidades que se pueden traspasar (sin las vencidas); lotes = lotes vigentes por orden de vencimiento
     public static function disponiblePorEstablecimiento(): array
     {
@@ -243,7 +243,7 @@ class EstablishmentStockService
             ->pluck('programa', 'product_id');
 
         $saldos
-            // los controlados no salen por despacho interno
+            // los controlados no salen por despacho externo
             ->reject(fn ($s) => InventoryService::esControlado($s->producto))
             ->each(function ($s) use (&$resultado, $programas) {
                 $lotes = $s->lotes->sortBy([

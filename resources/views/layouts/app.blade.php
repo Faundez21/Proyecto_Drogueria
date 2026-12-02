@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Droguería DAS - @yield('title', 'Panel de Control')</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-das-icon.png') }}">
 
     <!-- el modo oscuro se aplica antes de pintar para que no parpadee -->
     <script>
@@ -230,7 +230,7 @@
         }
 
         .brand-container:hover .brand-logo-img {
-            transform: rotate(-6deg) scale(1.08);
+            transform: scale(1.05);
         }
 
         @keyframes pulse-dot {
@@ -649,18 +649,10 @@
                 class="fixed inset-y-0 left-0 w-[260px] flex flex-col z-50 transform -translate-x-full xl:translate-x-0 xl:static xl:shrink-0 transition-transform duration-300 ease-in-out"
                 style="background-color: var(--sidebar-bg); box-shadow: 2px 0 8px rgba(0,0,0,0.15);">
 
-                <div class="h-[70px] flex items-center px-5 shrink-0 relative border-b border-slate-800 bg-[#0F172A]">
+                <div class="h-[70px] flex items-center px-5 shrink-0 relative border-b border-slate-800 bg-[#0F172A]" style="justify-content: center;">
                     <a href="{{ route('dashboard.index') }}" class="brand-container flex items-center gap-3.5 group">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#0F172A]">
-                            <img src="{{ asset('images/favicon.svg') }}" alt="Logo DAS"
-                                class="brand-logo-img w-full h-full object-contain">
-                        </div>
-                        <div class="flex flex-col justify-center mt-0.5">
-                            <span
-                                class="font-mono-das font-bold text-[19px] text-white tracking-widest leading-none group-hover:text-teal-400 transition-colors">DAS</span>
-                            <span
-                                class="text-[10px] font-medium text-slate-400 tracking-[0.2em] uppercase mt-1.5 leading-none">Droguería</span>
-                        </div>
+                        <img src="{{ asset('images/logo-das-blanco.png') }}" alt="Logo DAS"
+                            class="brand-logo-img" style="height: 46px; width: auto; display: block;">
                     </a>
 
                     <button onclick="toggleSidebar()"
@@ -1227,7 +1219,7 @@
                     <div class="das-about-header">
                         <div style="display:flex;align-items:center;gap:0.875rem;">
                             <div style="width:42px;height:42px;border-radius:0.75rem;background-color:#0f172a;border:1px solid #334155;display:flex;align-items:center;justify-content:center;padding:6px;flex-shrink:0;">
-                                <img src="{{ asset('images/favicon.svg') }}" alt="Logo DAS" style="width:100%;height:100%;object-fit:contain;">
+                                <img src="{{ asset('images/logo-das.png') }}" alt="Logo DAS" style="width:100%;height:100%;object-fit:contain;">
                             </div>
                             <div>
                                 <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">

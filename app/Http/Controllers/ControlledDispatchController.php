@@ -24,7 +24,7 @@ class ControlledDispatchController extends Controller
         $nextId = $lastDispatch ? $lastDispatch->id + 1 : 1;
         $correlativo = 'GDC-' . date('Y') . '-' . str_pad((string) $nextId, 4, '0', STR_PAD_LEFT);
 
-        $dispatches = ControlledDispatch::with('items')->orderBy('created_at', 'desc')->get();
+        $dispatches = ControlledDispatch::with(['items', 'user'])->orderBy('created_at', 'desc')->get();
 
         $controlados = InventoryService::controlados();
 
@@ -85,7 +85,7 @@ class ControlledDispatchController extends Controller
     {
         $validated = $request->validate([
             'fecha_despacho' => 'required|date',
-            'clasificacion' => 'required|in:Interno,Externo',
+            'clasificacion' => 'required|in:Externo,Interno',
             'estado_liberacion' => 'required|string|max:255',
             'establecimiento_destino' => 'required|string|max:255',
             'tipo_externo_despacho' => 'nullable|string|max:255',
@@ -140,8 +140,8 @@ class ControlledDispatchController extends Controller
             return redirect()->back()->withInput()->with('error', $errorDespacho);
         }
 
-        // los controlados siempre van a un cesfam de la red (despacho externo)
-        $validated['clasificacion'] = 'Externo';
+        // los controlados siempre van a un cesfam de la red (despacho interno)
+        $validated['clasificacion'] = 'Interno';
         $destino = $estRegistrado['nombre'];
 
         DB::beginTransaction();
@@ -323,7 +323,7 @@ class ControlledDispatchController extends Controller
 
     public function pdf($id)
     {
-        $despacho = ControlledDispatch::with('items')->findOrFail($id);
+        $despacho = ControlledDispatch::with(['items', 'user'])->findOrFail($id);
         $pdf = Pdf::loadView('controlled_dispatch.pdf', compact('despacho'));
 
         return $pdf->stream('Guia_Controlados_' . $despacho->correlativo . '.pdf');
