@@ -11,8 +11,8 @@
         .top-accent { height: 5px; background-color: #0284c7; width: 100%; margin-bottom: 12px; border-radius: 2px; }
         .header-table { width: 100%; border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 14px; border-collapse: collapse; }
         .logo-container { width: 55%; vertical-align: middle; }
-        .logo-icon { width: 32px; height: 32px; vertical-align: middle; margin-right: 8px; }
-        .logo-title { font-size: 17px; font-weight: 800; color: #0369a1; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
+        .logo-icon { width: 48px; height: 32px; vertical-align: middle; }
+        .logo-title { font-size: 17px; font-weight: 800; color: #145FA5; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
         .logo-subtitle { font-size: 9px; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
         .logo-address { font-size: 8.5px; color: #64748b; margin: 1px 0 0 0; }
         
@@ -82,17 +82,19 @@
             <td class="logo-container">
                 <div>
                     @php
-                        $logoPath = public_path('images/favicon4.png');
+                        $logoPath = public_path('images/logo-das.png');
                         $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : null;
                     @endphp
-                    @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo">
-                    @endif
-                    <div style="display: inline-block; vertical-align: middle;">
+                    <table style="border-collapse: collapse; width: 100%;"><tr>
+                        @if($logoBase64)
+                            <td style="width: 1%; padding: 0 10px 0 0; vertical-align: middle;"><img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo"></td>
+                        @endif
+                        <td style="padding: 0; vertical-align: middle;">
                         <h2 class="logo-title">DROGUERÍA COMUNAL DAS</h2>
                         <p class="logo-subtitle">I. Municipalidad de Talcahuano · Dirección de Administración de Salud</p>
-                        <p class="logo-address">Blanco Encalada 450, Talcahuano · Distribución y Logística Sanitaria</p>
-                    </div>
+                        <p class="logo-address">Brasil 360, San Vicente, Talcahuano · Distribución y Logística Sanitaria</p>
+                        </td>
+                    </tr></table>
                 </div>
             </td>
             <td class="doc-meta">

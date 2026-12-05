@@ -117,9 +117,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/inventory', [InventoryController::class, 'store'])
         ->middleware('permission:ver.inventario')->name('inventory.store');
     Route::post('/inventory/import', [InventoryController::class, 'import'])
-        ->middleware('permission:ver.inventario')->name('inventory.import');
+        ->middleware(['permission:ver.inventario', 'role:Administrador'])->name('inventory.import');
     Route::get('/inventory/template', [InventoryController::class, 'template'])
-        ->middleware('permission:ver.inventario')->name('inventory.template');
+        ->middleware(['permission:ver.inventario', 'role:Administrador'])->name('inventory.template');
     Route::put('/inventory/{inventory}', [InventoryController::class, 'update'])
         ->middleware('permission:ver.inventario|ver.cuarentena')->name('inventory.update');
     Route::get('/requests', [EstablishmentRequestController::class, 'index'])

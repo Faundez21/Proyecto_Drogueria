@@ -9,14 +9,14 @@
         
         /* cabecera institucional */
         .top-accent { height: 5px; background-color: #0d9488; width: 100%; margin-bottom: 12px; border-radius: 2px; }
-        .header-table { width: 100%; border-bottom: 2px solid #0d9488; padding-bottom: 12px; margin-bottom: 14px; border-collapse: collapse; }
-        .logo-container { width: 55%; vertical-align: middle; }
-        .logo-icon { width: 32px; height: 32px; vertical-align: middle; margin-right: 8px; }
-        .logo-title { font-size: 17px; font-weight: 800; color: #0f766e; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
+        .header-table { width: 100%; border-bottom: 2px solid #0d9488; margin-bottom: 14px; border-collapse: collapse; }
+        .logo-container { width: 55%; vertical-align: middle; padding-bottom: 12px; }
+        .logo-icon { width: 48px; height: 32px; vertical-align: middle; }
+        .logo-title { font-size: 17px; font-weight: 800; color: #145FA5; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
         .logo-subtitle { font-size: 9px; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
         .logo-address { font-size: 8.5px; color: #64748b; margin: 1px 0 0 0; }
         
-        .doc-meta { width: 45%; text-align: right; vertical-align: middle; }
+        .doc-meta { width: 45%; text-align: right; vertical-align: middle; padding-bottom: 12px; }
         .doc-box { display: inline-block; border: 1.5px solid #0d9488; background-color: #f0fdfa; border-radius: 6px; padding: 8px 14px; text-align: center; }
         .doc-type-label { font-size: 9px; font-weight: 800; color: #0f766e; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 3px 0; }
         .doc-correlativo { font-size: 14px; font-weight: 900; color: #134e4a; margin: 0 0 3px 0; font-family: 'Courier New', monospace; }
@@ -81,17 +81,19 @@
             <td class="logo-container">
                 <div>
                     @php
-                        $logoPath = public_path('images/favicon4.png');
+                        $logoPath = public_path('images/logo-das.png');
                         $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : null;
                     @endphp
-                    @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo">
-                    @endif
-                    <div style="display: inline-block; vertical-align: middle;">
+                    <table style="border-collapse: collapse; width: 100%;"><tr>
+                        @if($logoBase64)
+                            <td style="width: 1%; padding: 0 10px 0 0; vertical-align: middle;"><img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo"></td>
+                        @endif
+                        <td style="padding: 0; vertical-align: middle;">
                         <h2 class="logo-title">DROGUERÍA COMUNAL DAS</h2>
                         <p class="logo-subtitle">I. Municipalidad de Talcahuano · Dirección de Administración de Salud</p>
-                        <p class="logo-address">Blanco Encalada 450, Talcahuano · Bodega Central de Abastecimiento</p>
-                    </div>
+                        <p class="logo-address">Brasil 360, San Vicente, Talcahuano · Distribución y Logística Sanitaria</p>
+                        </td>
+                    </tr></table>
                 </div>
             </td>
             <td class="doc-meta">
@@ -103,6 +105,12 @@
             </td>
         </tr>
     </table>
+
+    @php
+        $responsable = $responsable ?? $reception->inventories->firstWhere('user_id', '!=', null)?->user;
+        $nombreResponsable = $responsable ? trim($responsable->name . ' ' . ($responsable->last_name ?? '')) : 'Sin registro';
+        $cargoResponsable = $responsable ? ($responsable->getRoleNames()->first() ?? 'Funcionario') : null;
+    @endphp
 
     <div class="section-header">1. Antecedentes del Documento Tributario y Origen</div>
     <table class="info-table">
@@ -118,6 +126,10 @@
                 <td>{{ $reception->origen ?: 'Compra Directa / CENABAST' }}</td>
                 <th>Orden de Compra</th>
                 <td style="font-family: 'Courier New', monospace;">{{ $reception->orden_compra ?: 'Sin Orden Asociada' }}</td>
+            </tr>
+            <tr>
+                <th>Recepcionado por</th>
+                <td colspan="3" style="font-weight: 800;">{{ $nombreResponsable }}@if ($cargoResponsable) <span style="font-weight: 600; color: #64748b;">· {{ $cargoResponsable }}</span>@endif</td>
             </tr>
         </tbody>
     </table>
@@ -246,8 +258,9 @@
                         @endif
                     </div>
                     <div class="signature-line"></div>
-                    <p class="signature-title">Recibido Conforme (DAS)</p>
-                    <p class="signature-subtitle">Firma y Timbre Encargado Droguería</p>
+                    <p class="signature-title">{{ $nombreResponsable }}</p>
+                    <p class="signature-subtitle">{{ $cargoResponsable ? $cargoResponsable . ' · ' : '' }}Bodega Central / DAS</p>
+                    <p class="signature-subtitle">Recibido Conforme · Firma y Timbre Encargado Droguería</p>
                 </td>
                 <td style="width: 27.5%;"></td>
             </tr>

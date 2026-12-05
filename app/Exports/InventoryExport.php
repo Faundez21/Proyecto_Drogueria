@@ -48,7 +48,7 @@ class InventoryExport implements FromQuery, WithHeadings, WithMapping, ShouldAut
 
     public function drawings(): BaseDrawing|array
     {
-        $logoPath = public_path('images/favicon4.png');
+        $logoPath = public_path('images/logo-das.png');
         if (!file_exists($logoPath)) {
             return [];
         }
@@ -57,7 +57,7 @@ class InventoryExport implements FromQuery, WithHeadings, WithMapping, ShouldAut
         $drawing->setName('Logo Droguería DAS');
         $drawing->setDescription('Logo Institucional Droguería Comunal DAS');
         $drawing->setPath($logoPath);
-        $drawing->setHeight(42);
+        $drawing->setHeight(40);
         $drawing->setCoordinates('A1');
         $drawing->setOffsetX(8);
         $drawing->setOffsetY(4);
@@ -147,11 +147,11 @@ class InventoryExport implements FromQuery, WithHeadings, WithMapping, ShouldAut
                 $sheet->mergeCells('A1:K1');
                 $sheet->setCellValue('A1', 'DROGUERÍA COMUNAL DAS - I. MUNICIPALIDAD DE TALCAHUANO');
                 $sheet->getStyle('A1')->applyFromArray([
-                    'font' => ['bold' => true, 'size' => 14, 'color' => ['argb' => 'FF0F766E']],
+                    'font' => ['bold' => true, 'size' => 14, 'color' => ['argb' => 'FF145FA5']],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_LEFT,
                         'vertical' => Alignment::VERTICAL_CENTER,
-                        'indent' => 6,
+                        'indent' => 8,
                     ],
                 ]);
 
@@ -162,7 +162,7 @@ class InventoryExport implements FromQuery, WithHeadings, WithMapping, ShouldAut
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_LEFT,
                         'vertical' => Alignment::VERTICAL_CENTER,
-                        'indent' => 6,
+                        'indent' => 8,
                     ],
                 ]);
 

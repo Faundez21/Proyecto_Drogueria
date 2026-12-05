@@ -3444,7 +3444,7 @@
                                     detail: { active: false, code: '' }
                                 }));
 
-                                fetch(`/shelf/${selectedObject.userData.id}/update-position`, {
+                                fetch(`{{ url('shelf') }}/${selectedObject.userData.id}/update-position`, {
                                         method: 'POST',
                                         headers: {
                                             'Content-Type': 'application/json',
