@@ -395,8 +395,10 @@
                 <div class="producto-nombre-movil"></div>
             </td>
             <td data-label="Lote" class="col-lote px-3.5 py-2.5 border-r border-slate-100 align-middle">
-                <input type="text" name="lotes[]" readonly placeholder="Auto..."
-                    class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-[12px] font-mono font-bold text-slate-600 outline-none shadow-inner cursor-not-allowed text-center">
+                <select name="lotes[]" required onchange="cambiarLoteFila(this)"
+                    class="w-full max-w-full truncate bg-white border border-slate-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10 rounded-lg px-2 py-2 text-[12px] font-mono font-bold text-slate-700 outline-none shadow-xs cursor-pointer transition-colors">
+                    <option value="" disabled selected>Auto...</option>
+                </select>
             </td>
             <td data-label="Vencimiento (FEFO)" class="col-vence px-3.5 py-2.5 border-r border-slate-100 align-middle relative">
                 <input type="date" name="vencimientos[]" readonly
@@ -1838,28 +1840,37 @@
             document.getElementById('clasificacion_select')?.addEventListener('change', actualizarConsumosDespacho);
         });
 
-        function llenarDatosFila(selectElement) {
-            let option = selectElement.options[selectElement.selectedIndex];
-            if (!option || option.disabled) return;
+        function actualizarBadgeVencimientoFila(tr, fechaStr) {
+            const venceInput = tr.querySelector('input[name="vencimientos[]"]');
+            const fefoContainer = tr.querySelector('.fefo-container');
+            venceInput.value = fechaStr || '';
+            fefoContainer.innerHTML = '';
+            venceInput.classList.remove('text-rose-700', 'font-extrabold', 'bg-rose-50');
 
-            let tr = selectElement.closest('tr');
-            // al cambiar el producto deja de usarse el consumo de la solicitud
-            delete tr.dataset.consumoSolicitud;
-            const nombreMovil = tr.querySelector('.producto-nombre-movil');
-            if (nombreMovil) nombreMovil.textContent = option.getAttribute('data-nombre-completo') || option.value || '';
-            let loteInput = tr.querySelector('input[name="lotes[]"]');
-            let venceInput = tr.querySelector('input[name="vencimientos[]"]');
-            let cantInput = tr.querySelector('input[name="cantidades[]"]');
+            if (venceInput.value) {
+                try {
+                    let fVence = new Date(venceInput.value);
+                    let hoy = new Date();
+                    let mesesRestantes = (fVence.getFullYear() - hoy.getFullYear()) * 12 + (fVence.getMonth() - hoy.getMonth());
 
-            let stockBadge = tr.querySelector('.stock-max-badge');
-            let stockContainer = tr.querySelector('.stock-container');
-            let fefoContainer = tr.querySelector('.fefo-container');
+                    if (mesesRestantes <= 6) {
+                        venceInput.classList.add('text-rose-700', 'font-extrabold', 'bg-rose-50');
+                        fefoContainer.innerHTML =
+                            '<span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] bg-rose-500 text-white font-bold px-1.5 py-0.5 rounded shadow-sm">PRONTO A VENCER</span>';
+                    }
+                } catch (e) {}
+            }
+        }
 
-            loteInput.value = option.getAttribute('data-lote');
-            venceInput.value = option.getAttribute('data-vence');
-
-            const progSugerido = (option.getAttribute('data-programa') || '').trim();
+        function aplicarDatosLoteFila(tr, loteData) {
+            const cantInput = tr.querySelector('input[name="cantidades[]"]');
+            const stockBadge = tr.querySelector('.stock-max-badge');
+            const stockContainer = tr.querySelector('.stock-container');
             const progSelect = tr.querySelector('select[name="programas[]"]');
+
+            actualizarBadgeVencimientoFila(tr, loteData.vence || '');
+
+            const progSugerido = (loteData.programa || '').trim();
             if (progSelect && progSugerido) {
                 let matchedProg = Array.from(progSelect.options).find(
                     o => o.value && o.value.toLowerCase() === progSugerido.toLowerCase()
@@ -1874,28 +1885,77 @@
                 progSelect.value = matchedProg.value;
             }
 
-            let stock = parseInt(option.getAttribute('data-stock'));
+            const stock = parseInt(loteData.stock) || 0;
             cantInput.setAttribute('max', stock);
             stockBadge.textContent = stock;
             stockContainer.classList.remove('hidden');
+            validarStock(cantInput);
+        }
 
-            fefoContainer.innerHTML = '';
-            venceInput.classList.remove('text-rose-700', 'font-extrabold', 'bg-rose-50');
-
-            if (venceInput.value) {
-                try {
-                    let fVence = new Date(venceInput.value);
-                    let hoy = new Date();
-                    let mesesRestantes = (fVence.getFullYear() - hoy.getFullYear()) * 12 + (fVence.getMonth() - hoy
-                        .getMonth());
-
-                    if (mesesRestantes <= 6) {
-                        venceInput.classList.add('text-rose-700', 'font-extrabold', 'bg-rose-50');
-                        fefoContainer.innerHTML =
-                            '<span class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] bg-rose-500 text-white font-bold px-1.5 py-0.5 rounded shadow-sm">PRONTO A VENCER</span>';
-                    }
-                } catch (e) {}
+        function cambiarLoteFila(loteSelect) {
+            const optLote = loteSelect.options[loteSelect.selectedIndex];
+            if (!optLote || optLote.disabled) return;
+            const tr = loteSelect.closest('tr');
+            const prodSelect = tr.querySelector('select[name="productos[]"]');
+            if (prodSelect) {
+                const matchProd = Array.from(prodSelect.options).find(
+                    o => !o.disabled && o.value === prodSelect.value && (o.getAttribute('data-lote') || '') === optLote.value
+                );
+                if (matchProd) prodSelect.selectedIndex = matchProd.index;
             }
+            aplicarDatosLoteFila(tr, {
+                vence: optLote.dataset.vence || '',
+                stock: optLote.dataset.stock || '0',
+                programa: optLote.dataset.programa || '',
+            });
+        }
+
+        function llenarDatosFila(selectElement) {
+            let option = selectElement.options[selectElement.selectedIndex];
+            if (!option || option.disabled) return;
+
+            let tr = selectElement.closest('tr');
+            // al cambiar el producto deja de usarse el consumo de la solicitud
+            delete tr.dataset.consumoSolicitud;
+            const nombreMovil = tr.querySelector('.producto-nombre-movil');
+            if (nombreMovil) nombreMovil.textContent = option.getAttribute('data-nombre-completo') || option.value || '';
+            let loteSelect = tr.querySelector('select[name="lotes[]"]');
+            let cantInput = tr.querySelector('input[name="cantidades[]"]');
+
+            const lotesDisponibles = [];
+            const vistos = new Set();
+            Array.from(selectElement.options).forEach(opt => {
+                if (opt.disabled || opt.value !== option.value) return;
+                const lCode = opt.getAttribute('data-lote') || 'S/L';
+                if (vistos.has(lCode)) return;
+                vistos.add(lCode);
+                lotesDisponibles.push({
+                    lote: lCode,
+                    vence: opt.getAttribute('data-vence') || '',
+                    stock: opt.getAttribute('data-stock') || '0',
+                    programa: opt.getAttribute('data-programa') || '',
+                });
+            });
+
+            if (loteSelect) {
+                loteSelect.replaceChildren(...lotesDisponibles.map(item => {
+                    const o = document.createElement('option');
+                    o.value = item.lote;
+                    o.textContent = `${item.lote} (${item.stock} u.)`;
+                    o.title = `Lote: ${item.lote} · Vence: ${item.vence || 'N/A'} · Disp: ${item.stock}`;
+                    o.dataset.vence = item.vence;
+                    o.dataset.stock = item.stock;
+                    o.dataset.programa = item.programa;
+                    return o;
+                }));
+                loteSelect.value = option.getAttribute('data-lote') || (lotesDisponibles[0]?.lote ?? '');
+            }
+
+            aplicarDatosLoteFila(tr, {
+                vence: option.getAttribute('data-vence') || '',
+                stock: option.getAttribute('data-stock') || '0',
+                programa: option.getAttribute('data-programa') || '',
+            });
 
             actualizarConsumoDespacho(tr);
             cantInput.focus();
@@ -1908,6 +1968,8 @@
             } else {
                 let select = tr.querySelector('select');
                 select.selectedIndex = 0;
+                const loteSel = tr.querySelector('select[name="lotes[]"]');
+                if (loteSel) loteSel.innerHTML = '<option value="" disabled selected>Auto...</option>';
                 const nombreMovilVacio = tr.querySelector('.producto-nombre-movil');
                 if (nombreMovilVacio) nombreMovilVacio.textContent = '';
                 tr.querySelectorAll('input').forEach(i => i.value = '');
