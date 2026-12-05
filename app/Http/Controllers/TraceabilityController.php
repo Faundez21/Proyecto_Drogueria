@@ -141,10 +141,10 @@ class TraceabilityController extends Controller
         $totalMovimientos = count($movements);
         // unidades que realmente entraron o salieron (los cambios de estado y reubicaciones no mueven unidades)
         $totalUnidadesMovidas = collect($movements)
-            ->whereIn('tipo_movimiento', ['Recepción', 'Despacho', 'Despacho Controlado', 'Despacho interno', 'Edición de recepción'])
+            ->whereIn('tipo_movimiento', ['Recepción', 'Despacho', 'Despacho Controlado', 'Despacho externo', 'Edición de recepción'])
             ->sum(fn ($m) => abs((int) $m->cantidad));
         $totalRecepciones = collect($movements)->where('tipo_movimiento', 'Recepción')->count();
-        $totalDespachos = collect($movements)->whereIn('tipo_movimiento', ['Despacho', 'Despacho Controlado'])->count();
+        $totalDespachos = collect($movements)->whereIn('tipo_movimiento', ['Despacho', 'Despacho Controlado', 'Despacho externo'])->count();
 
         $html = '<meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8">';
         $html .= '<table border="1" style="font-family: Calibri, Arial, sans-serif; border-collapse: collapse; border-color: #cbd5e1;">';
@@ -190,6 +190,8 @@ class TraceabilityController extends Controller
                 $colorMovimiento = 'color: #be123c; background-color: #fff1f2; font-weight: bold;';
             } elseif ($mov->tipo_movimiento === 'Despacho') {
                 $colorMovimiento = 'color: #1d4ed8; background-color: #eff6ff; font-weight: bold;';
+            } elseif ($mov->tipo_movimiento === 'Despacho externo') {
+                $colorMovimiento = 'color: #4338ca; background-color: #eef2ff; font-weight: bold;';
             } else {
                 $colorMovimiento = 'color: #b45309; background-color: #fffbeb; font-weight: bold;';
             }

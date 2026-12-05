@@ -57,6 +57,25 @@ class ReportController extends Controller
             $query->where('estante', $request->input('estante'));
         }
 
+        // filtro por estado de stock consolidado por producto (mismo criterio que el semaforo: <= 10 bajo, 0 agotado)
+        if ($request->filled('stock_estado')) {
+            $estadoStock = $request->input('stock_estado');
+            if (in_array($estadoStock, ['reponer', 'bajo', 'agotado', 'normal'], true)) {
+                $sub = Inventory::where('estado', 'Disponible')
+                    ->select('producto')
+                    ->groupBy('producto');
+
+                match ($estadoStock) {
+                    'reponer' => $sub->havingRaw('SUM(cantidad) <= 10'),
+                    'bajo'    => $sub->havingRaw('SUM(cantidad) > 0 AND SUM(cantidad) <= 10'),
+                    'agotado' => $sub->havingRaw('SUM(cantidad) <= 0'),
+                    'normal'  => $sub->havingRaw('SUM(cantidad) > 10'),
+                };
+
+                $query->whereIn('producto', $sub->pluck('producto'));
+            }
+        }
+
         $orderBy = $request->input('order_by', 'recent');
         switch ($orderBy) {
             case 'nombre_asc':

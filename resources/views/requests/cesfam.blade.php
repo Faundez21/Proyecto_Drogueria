@@ -196,11 +196,6 @@
                                 2. Productos Solicitados (Medicamentos, Insumos y Estupefacientes)
                             </h3>
                         </div>
-
-                        <button type="button" id="btn_add_product"
-                            class="text-xs font-bold text-teal-600 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-md transition-colors border border-teal-200 cursor-pointer">
-                            + Agregar Producto
-                        </button>
                     </div>
 
                     <!-- contenedor dinamico -->
@@ -301,6 +296,13 @@
 
                             </div>
                         </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-end">
+                        <button type="button" id="btn_add_product"
+                            class="text-xs font-bold text-teal-600 bg-teal-50 hover:bg-teal-100 px-3.5 py-2 rounded-lg transition-colors border border-teal-200 cursor-pointer shadow-xs">
+                            + Agregar Producto
+                        </button>
                     </div>
                 </div>
 

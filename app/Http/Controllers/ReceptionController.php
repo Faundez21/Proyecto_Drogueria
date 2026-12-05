@@ -164,7 +164,7 @@ class ReceptionController extends Controller
             'Estupefacientes' => $products->where('grupo_recepcion', 'Estupefacientes')->values(),
         ];
 
-        $receptions = Reception::with(['provider', 'items.product'])->orderBy('created_at', 'desc')->get();
+        $receptions = Reception::with(['provider', 'items.product', 'inventories.user'])->orderBy('created_at', 'desc')->get();
 
         // asociar el programa registrado en inventario a cada item de recepcion para el historial
         $invPorRecepcion = Inventory::whereNotNull('reception_id')
@@ -912,12 +912,24 @@ class ReceptionController extends Controller
         return response()->json(['ok' => true, 'message' => "{$acta} actualizada. Los cambios quedaron registrados en Trazabilidad."]);
     }
 
-    public function downloadPdf(Reception $reception)
+    public function downloadPdf(Request $request, Reception $reception)
     {
-        $reception->load(['provider', 'items.product']);
-        $pdf = Pdf::loadView('reception.pdf', compact('reception'));
+        $reception->load(['provider', 'items.product', 'inventories.user']);
 
-        return $pdf->download("recepcion_{$reception->numero_documento}.pdf");
+        $responsable = $reception->inventories->firstWhere('user_id', '!=', null)?->user;
+        if (! $responsable) {
+            $responsable = StockMovement::with('user')
+                ->where('tipo_movimiento', 'Recepción')
+                ->where('documento_respaldo', $reception->tipo_documento . ' ' . $reception->numero_documento)
+                ->first()?->user;
+        }
+
+        $pdf = Pdf::loadView('reception.pdf', compact('reception', 'responsable'));
+        $filename = "recepcion_{$reception->numero_documento}.pdf";
+
+        return $request->boolean('download')
+            ? $pdf->download($filename)
+            : $pdf->stream($filename);
     }
 
     // el producto ya tuvo una categoria de controlados en inventario o en una recepcion anterior

@@ -7,7 +7,7 @@
     <title>Droguería DAS - Iniciar Sesión</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-das-icon.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
@@ -45,6 +45,12 @@
         right: 0;
     }
 </style>
+    <style>
+        .logo-das-claro { display: block; }
+        .logo-das-oscuro { display: none; }
+        html.dark .logo-das-claro { display: none; }
+        html.dark .logo-das-oscuro { display: block; }
+    </style>
 </head>
 
 <body
@@ -71,16 +77,8 @@
                 <div class="flex items-center gap-4 mb-16">
                     <div class="flex items-center gap-2 font-bold text-2xl">
                         <div class="drop-shadow-md">
-                            <svg class="w-9 h-9" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M 12 12 L 4 12 A 4 4 0 0 0 0 16 A 4 4 0 0 0 4 20 L 12 20 L 12 28 A 4 4 0 0 0 16 32 A 4 4 0 0 0 20 28 L 20 12 Z"
-                                    fill="#ffffff" />
-                                <path d="M 12 12 L 12 4 A 4 4 0 0 1 16 0 A 4 4 0 0 1 20 4 L 20 12 Z" fill="#3b82f6" />
-                                <path d="M 20 12 L 28 12 A 4 4 0 0 1 32 16 A 4 4 0 0 1 28 20 L 20 20 Z"
-                                    fill="#10b981" />
-                            </svg>
+                            <img src="{{ asset('images/logo-das-blanco.png') }}" alt="Logo DAS" style="height: 3rem; width: auto; display: block;">
                         </div>
-                        Droguería <span class="text-blue-300">DAS</span>
                     </div>
                     <div class="w-px h-8 bg-blue-400/30"></div>
                     <p class="text-sm text-blue-100 leading-tight">
@@ -209,16 +207,8 @@
 
                 <!-- logo en movil -->
                 <div class="flex lg:hidden items-center justify-center gap-2 font-bold text-2xl mb-6">
-                    <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                            d="M 12 12 L 4 12 A 4 4 0 0 0 0 16 A 4 4 0 0 0 4 20 L 12 20 L 12 28 A 4 4 0 0 0 16 32 A 4 4 0 0 0 20 28 L 20 12 Z"
-                            fill="#e2e8f0" />
-                        <path d="M 12 12 L 12 4 A 4 4 0 0 1 16 0 A 4 4 0 0 1 20 4 L 20 12 Z" fill="#3b82f6" />
-                        <path d="M 20 12 L 28 12 A 4 4 0 0 1 32 16 A 4 4 0 0 1 28 20 L 20 20 Z" fill="#10b981" />
-                    </svg>
-                    <span class="text-gray-800">
-                        Droguería <span class="text-blue-600">DAS</span>
-                    </span>
+                    <img src="{{ asset('images/logo-das.png') }}" alt="Logo DAS" class="logo-das-claro" style="height: 3rem; width: auto;">
+                    <img src="{{ asset('images/logo-das-blanco.png') }}" alt="Logo DAS" class="logo-das-oscuro" style="height: 3rem; width: auto;">
                 </div>
 
                 <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 text-center lg:text-left">

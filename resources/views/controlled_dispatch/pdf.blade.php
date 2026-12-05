@@ -9,14 +9,14 @@
         
         /* cabecera institucional controlados (carmesi) */
         .top-accent { height: 5px; background-color: #be123c; width: 100%; margin-bottom: 12px; border-radius: 2px; }
-        .header-table { width: 100%; border-bottom: 2px solid #be123c; padding-bottom: 12px; margin-bottom: 14px; border-collapse: collapse; }
-        .logo-container { width: 55%; vertical-align: middle; }
-        .logo-icon { width: 32px; height: 32px; vertical-align: middle; margin-right: 8px; }
-        .logo-title { font-size: 17px; font-weight: 800; color: #be123c; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
+        .header-table { width: 100%; border-bottom: 2px solid #be123c; margin-bottom: 14px; border-collapse: collapse; }
+        .logo-container { width: 55%; vertical-align: middle; padding-bottom: 12px; }
+        .logo-icon { width: 48px; height: 32px; vertical-align: middle; }
+        .logo-title { font-size: 17px; font-weight: 800; color: #145FA5; margin: 0; display: inline-block; vertical-align: middle; letter-spacing: 0.4px; }
         .logo-subtitle { font-size: 9px; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
         .logo-address { font-size: 8.5px; color: #64748b; margin: 1px 0 0 0; }
         
-        .doc-meta { width: 45%; text-align: right; vertical-align: middle; }
+        .doc-meta { width: 45%; text-align: right; vertical-align: middle; padding-bottom: 12px; }
         .doc-box { display: inline-block; border: 1.5px solid #be123c; background-color: #fff1f2; border-radius: 6px; padding: 8px 14px; text-align: center; }
         .doc-type-label { font-size: 8.5px; font-weight: 900; color: #be123c; text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 3px 0; }
         .doc-correlativo { font-size: 14px; font-weight: 900; color: #881337; margin: 0 0 3px 0; font-family: 'Courier New', monospace; }
@@ -76,17 +76,20 @@
             <td class="logo-container">
                 <div>
                     @php
-                        $logoPath = public_path('images/favicon4.png');
+                        $logoPath = public_path('images/logo-das.png');
                         $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : null;
                     @endphp
-                    @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo">
-                    @endif
-                    <div style="display: inline-block; vertical-align: middle;">
+                    <table style="border-collapse: collapse; width: 100%;"><tr>
+                        @if($logoBase64)
+                            <td style="width: 1%; padding: 0 10px 0 0; vertical-align: middle;"><img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo"></td>
+                        @endif
+                        <td style="padding: 0; vertical-align: middle;">
                         <h2 class="logo-title">DROGUERÍA COMUNAL DAS</h2>
                         <p class="logo-subtitle">I. Municipalidad de Talcahuano · Unidad de Estupefacientes y Psicotrópicos</p>
-                        <p class="logo-address">Brasil 360, San Vicente, Talcahuano · Control Sanitario D.S. N° 404 / 405 MINSAL</p>
-                    </div>
+                        <p class="logo-address">Brasil 360, San Vicente, Talcahuano · Distribución y Logística Sanitaria</p>
+                        <p class="logo-address">Control Sanitario D.S. N° 404 / 405 MINSAL</p>
+                        </td>
+                    </tr></table>
                 </div>
             </td>
             <td class="doc-meta">
@@ -103,6 +106,12 @@
         DOCUMENTO SUJETO A FISCALIZACIÓN SANITARIA ESTRICTA · CUSTODIA EXCLUSIVA QUÍMICO FARMACÉUTICO (D.S. 404/405)
     </div>
 
+    @php
+        $responsable = $despacho->user;
+        $nombreResponsable = $responsable ? trim($responsable->name . ' ' . ($responsable->last_name ?? '')) : 'Sin registro';
+        $cargoResponsable = $responsable ? ($responsable->getRoleNames()->first() ?? 'Funcionario') : null;
+    @endphp
+
     <div class="section-header">1. Antecedentes del Establecimiento Receptor y Transporte</div>
     <table class="info-table">
         <tbody>
@@ -117,6 +126,10 @@
                 <td>{{ $despacho->direccion_destino ?: 'Red Comunal de Salud - Talcahuano' }}</td>
                 <th>Condición Custodia</th>
                 <td>{{ $despacho->condiciones_transporte ?: 'Valija Sellada / Custodia Directa' }}</td>
+            </tr>
+            <tr>
+                <th>Despachado por</th>
+                <td colspan="3" style="font-weight: 800;">{{ $nombreResponsable }}@if ($cargoResponsable) <span style="font-weight: 600; color: #64748b;">· {{ $cargoResponsable }}</span>@endif</td>
             </tr>
         </tbody>
     </table>
@@ -168,8 +181,9 @@
                         @endif
                     </div>
                     <div class="signature-line"></div>
-                    <p class="signature-title">Firma de quien despacha (Q.F.)</p>
-                    <p class="signature-subtitle">Bodega Central / DAS</p>
+                    <p class="signature-title">{{ $nombreResponsable }}</p>
+                    <p class="signature-subtitle">{{ $cargoResponsable ? $cargoResponsable . ' · ' : '' }}Bodega Central / DAS</p>
+                    <p class="signature-subtitle">Firma de quien despacha (Q.F.)</p>
                 </td>
                 <td class="signature-box" style="width: 50%;">
                     <div class="signature-image-container">
@@ -178,8 +192,9 @@
                         @endif
                     </div>
                     <div class="signature-line"></div>
-                    <p class="signature-title">Firma de quien recibe</p>
+                    <p class="signature-title">{{ $despacho->establecimiento_destino }}</p>
                     <p class="signature-subtitle">Establecimiento Destino</p>
+                    <p class="signature-subtitle">Firma de quien recibe</p>
                 </td>
             </tr>
         </table>

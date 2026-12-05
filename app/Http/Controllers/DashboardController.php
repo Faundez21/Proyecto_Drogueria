@@ -117,8 +117,9 @@ class DashboardController extends Controller
                 ->all();
         }
 
-        // movimientos del periodo seleccionado los despachos internos salen de un establecimiento, no de bodega
-        $dispatchQuery = Dispatch::query()->whereNull('establecimiento_origen');
+        // movimientos del periodo seleccionado (salidas desde la bodega central)
+        $esDesdeBodega = fn ($q) => $q->whereNull('establecimiento_origen')->orWhere('establecimiento_origen', 'Bodega Central');
+        $dispatchQuery = Dispatch::query()->where($esDesdeBodega);
         $controlledDispatchQuery = ControlledDispatch::query();
         $receptionQuery = Reception::query();
 
@@ -161,7 +162,7 @@ class DashboardController extends Controller
         $recepcionesPeriodo = $receptionQuery->count();
 
         // totales historicos: mismos filtros pero sin limite de fecha
-        $dispatchTotalQuery = Dispatch::query()->whereNull('establecimiento_origen');
+        $dispatchTotalQuery = Dispatch::query()->where($esDesdeBodega);
         $controlledTotalQuery = ControlledDispatch::query();
         $receptionTotalQuery = Reception::query();
 
@@ -221,7 +222,7 @@ class DashboardController extends Controller
 
         $unidadesNormalesPorDest = DB::table('dispatches')
             ->join('dispatch_items', 'dispatches.id', '=', 'dispatch_items.dispatch_id')
-            ->whereNull('dispatches.establecimiento_origen')
+            ->where(fn ($q) => $q->whereNull('dispatches.establecimiento_origen')->orWhere('dispatches.establecimiento_origen', 'Bodega Central'))
             ->when($fechaInicio && $fechaFin, fn ($q) => $q->whereBetween('dispatches.fecha_despacho', [$fechaInicio->toDateString(), $fechaFin->toDateString()]))
             ->when($establecimientosFiltro !== null, fn ($q) => $q->whereIn('dispatches.establecimiento_destino', $establecimientosFiltro))
             ->when($programa, fn ($q) => $q->where('dispatch_items.programa', $programa))
@@ -410,13 +411,14 @@ class DashboardController extends Controller
         )->orderBy('dispatches.created_at', 'desc')->take(6)->get();
 
         foreach ($lastDispatches as $disp) {
+            $esOrigenEst = $disp->establecimiento_origen && $disp->establecimiento_origen !== 'Bodega Central';
             $recentMovements->push((object) [
-                'tipo_movimiento' => $disp->establecimiento_origen ? 'Despacho interno' : 'Despacho',
+                'tipo_movimiento' => strtolower($disp->clasificacion ?? '') === 'externo' ? 'Despacho externo' : 'Despacho',
                 'producto' => $disp->producto ?? 'S/N',
                 'lote' => $disp->lote ?? 'S/L',
                 'cantidad' => $disp->cantidad,
                 'fecha_hora' => $disp->fecha,
-                'origen_destino' => ($disp->establecimiento_origen ? 'De: ' . ($disp->establecimiento_origen ?? 'Establecimiento') . ' · ' : '') . 'A: ' . ($disp->destino ?? 'Destino'),
+                'origen_destino' => ($esOrigenEst ? 'De: ' . $disp->establecimiento_origen . ' · ' : '') . 'A: ' . ($disp->destino ?? 'Destino'),
             ]);
         }
 

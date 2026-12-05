@@ -60,18 +60,34 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
 
             <!-- cabecera de la tabla y boton de filtros -->
-            <div class="p-4 border-b border-slate-200 bg-white flex justify-between items-center">
+            <div class="p-4 border-b border-slate-200 bg-white flex flex-wrap justify-between items-center gap-2">
                 <h3 class="text-[15px] font-bold text-slate-800">Reporte Consolidado de Stock</h3>
-                <button type="button" id="toggle-filters-btn" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                    Filtros Avanzados
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    @if (request('stock_estado') === 'reponer')
+                        <a href="{{ route('reports.index', request()->except(['stock_estado', 'page'])) }}"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-300 hover:bg-amber-100 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            Por Reponer (≤ 10 u.) &times;
+                        </a>
+                    @else
+                        <a href="{{ route('reports.index', array_merge(request()->except('page'), ['stock_estado' => 'reponer', 'order_by' => 'stock_asc'])) }}"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-200 transition-colors"
+                            title="Ver solo productos agotados o con stock bajo (≤ 10 unidades) para preparar pedidos">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            Por Reponer (≤ 10 u.)
+                        </a>
+                    @endif
+                    <button type="button" id="toggle-filters-btn" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12.5px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        Filtros Avanzados
+                    </button>
+                </div>
             </div>
 
             <!-- formulario de filtros -->
             <form method="GET" action="{{ route('reports.index') }}" id="filters-panel" class="hidden bg-slate-50/50 border-b border-slate-200 p-5 shadow-inner">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-                    <div class="xl:col-span-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="sm:col-span-2">
                         <label class="block text-[11.5px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Buscar</label>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Producto, categoría o lote..."
                             class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all">
@@ -83,6 +99,16 @@
                             <option value="">Todas</option>
                             @foreach($categoriasUnicas ?? [] as $cat)
                                 <option value="{{ $cat }}" {{ request('categoria') == $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11.5px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Programa</label>
+                        <select name="programa" onchange="this.form.submit()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all">
+                            <option value="">Todos</option>
+                            @foreach($programasUnicos as $prog)
+                                <option value="{{ $prog }}" {{ request('programa') == $prog ? 'selected' : '' }}>{{ $prog }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -108,12 +134,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11.5px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Programa</label>
-                        <select name="programa" onchange="this.form.submit()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all">
+                        <label class="block text-[11.5px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Estado de Stock</label>
+                        <select name="stock_estado" onchange="this.form.submit()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-[13px] text-slate-800 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all">
                             <option value="">Todos</option>
-                            @foreach($programasUnicos as $prog)
-                                <option value="{{ $prog }}" {{ request('programa') == $prog ? 'selected' : '' }}>{{ $prog }}</option>
-                            @endforeach
+                            <option value="reponer" {{ request('stock_estado') == 'reponer' ? 'selected' : '' }}>Por reponer (≤ 10 u. y Agotados)</option>
+                            <option value="bajo" {{ request('stock_estado') == 'bajo' ? 'selected' : '' }}>Stock Bajo (1 a 10 u.)</option>
+                            <option value="agotado" {{ request('stock_estado') == 'agotado' ? 'selected' : '' }}>Agotados (0 u.)</option>
+                            <option value="normal" {{ request('stock_estado') == 'normal' ? 'selected' : '' }}>Con Stock (&gt; 10 u.)</option>
                         </select>
                     </div>
 
@@ -139,7 +166,16 @@
                 </div>
             </form>
 
-            @if (request()->filled('pasillo') || request()->filled('estante') || request()->filled('categoria') || request()->filled('programa') || request()->filled('search'))
+            @if (request()->filled('pasillo') || request()->filled('estante') || request()->filled('categoria') || request()->filled('programa') || request()->filled('stock_estado') || request()->filled('search'))
+                @php
+                    $stockEstadoLabel = match (request('stock_estado')) {
+                        'reponer' => 'Por reponer (≤ 10 u. y Agotados)',
+                        'bajo'    => 'Stock Bajo (1 a 10 u.)',
+                        'agotado' => 'Agotados (0 u.)',
+                        'normal'  => 'Con Stock (> 10 u.)',
+                        default   => null,
+                    };
+                @endphp
                 <div class="px-5 py-3 bg-teal-50 border-b border-teal-200 flex justify-between items-center text-xs text-teal-800 font-bold">
                     <span class="flex items-center gap-2">
                         <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -150,6 +186,7 @@
                                 request('pasillo') ? 'Pasillo: ' . request('pasillo') : null,
                                 request('estante') ? 'Estante: ' . request('estante') : null,
                                 request('programa') ? 'Programa: ' . request('programa') : null,
+                                $stockEstadoLabel ? 'Estado Stock: ' . $stockEstadoLabel : null,
                             ])) }}
                         </span>
                     </span>
@@ -476,7 +513,7 @@
             const btnToggleFilters = document.getElementById('toggle-filters-btn');
             const filtersPanel = document.getElementById('filters-panel');
 
-            if(window.location.search.includes('categoria') || window.location.search.includes('pasillo') || window.location.search.includes('estante') || window.location.search.includes('programa') || window.location.search.includes('order_by') || window.location.search.includes('search')) {
+            if(window.location.search.includes('categoria') || window.location.search.includes('pasillo') || window.location.search.includes('estante') || window.location.search.includes('programa') || window.location.search.includes('stock_estado') || window.location.search.includes('order_by') || window.location.search.includes('search')) {
                 if(filtersPanel) filtersPanel.classList.remove('hidden');
             }
 

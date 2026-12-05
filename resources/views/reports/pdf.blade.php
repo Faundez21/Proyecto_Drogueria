@@ -14,8 +14,8 @@
         .top-accent { height: 5px; background-color: #0d9488; width: 100%; margin-bottom: 10px; border-radius: 2px; }
         .header-table { width: 100%; border-bottom: 2px solid #0d9488; padding-bottom: 10px; margin-bottom: 12px; border-collapse: collapse; }
         .logo-container { width: 58%; vertical-align: middle; }
-        .logo-icon { width: 30px; height: 30px; vertical-align: middle; margin-right: 8px; }
-        .logo-title { font-size: 16px; font-weight: 800; color: #0f766e; margin: 0; display: inline-block; vertical-align: middle; }
+        .logo-icon { width: 45px; height: 30px; vertical-align: middle; }
+        .logo-title { font-size: 16px; font-weight: 800; color: #145FA5; margin: 0; display: inline-block; vertical-align: middle; }
         .logo-subtitle { font-size: 8.5px; color: #475569; margin: 2px 0 0 0; text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
         .doc-meta { width: 42%; text-align: right; vertical-align: middle; }
         .doc-box { display: inline-block; border: 1.5px solid #0d9488; background-color: #f0fdfa; border-radius: 5px; padding: 6px 12px; text-align: right; }
@@ -99,16 +99,18 @@
             <td class="logo-container">
                 <div>
                     @php
-                        $logoPath = public_path('images/favicon4.png');
+                        $logoPath = public_path('images/logo-das.png');
                         $logoBase64 = file_exists($logoPath) ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath)) : null;
                     @endphp
-                    @if($logoBase64)
-                        <img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo">
-                    @endif
-                    <div style="display: inline-block; vertical-align: middle;">
+                    <table style="border-collapse: collapse; width: 100%;"><tr>
+                        @if($logoBase64)
+                            <td style="width: 1%; padding: 0 10px 0 0; vertical-align: middle;"><img src="{{ $logoBase64 }}" class="logo-icon" alt="Logo"></td>
+                        @endif
+                        <td style="padding: 0; vertical-align: middle;">
                         <h2 class="logo-title">DROGUERÍA COMUNAL DAS</h2>
                         <p class="logo-subtitle">I. Municipalidad de Talcahuano · Reporte Maestro de Existencias y Valorización</p>
-                    </div>
+                        </td>
+                    </tr></table>
                 </div>
             </td>
             <td class="doc-meta">
